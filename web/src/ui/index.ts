@@ -1,3 +1,4 @@
+export * from "./constants";
 export { chartPanel, drawEqSpectrumChart, refreshEqualizerOverlay, setOnEqualizerChange, setOnEqualizerReset } from "./equalizerChart";
 export { syncGuiAndSceneFromConfig } from "./gui";
 export { mountAppLoader } from "./loader";

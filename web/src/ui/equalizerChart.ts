@@ -10,35 +10,15 @@ import {
   NYQUIST_HZ,
   refreshFftBands,
 } from "../config";
-
-const MIN_HZ = 20;
-const MAX_HZ = NYQUIST_HZ;
-const LOG_MIN = Math.log(MIN_HZ);
-const LOG_RANGE = Math.log(MAX_HZ) - LOG_MIN;
-
-const BAND_FILLS = [
-  "rgba(120,200,255,.08)",
-  "rgba(130,230,225,.06)",
-  "rgba(180,240,255,.08)",
-  "rgba(150,185,255,.06)",
-  "rgba(210,225,255,.08)",
-  "rgba(140,210,245,.06)",
-  "rgba(170,230,255,.08)",
-  "rgba(190,210,255,.06)",
-];
-
-const TICKS: ReadonlyArray<readonly [number, string]> = [
-  [31, "31"],
-  [63, "63"],
-  [125, "125"],
-  [250, "250"],
-  [500, "500"],
-  [1_000, "1k"],
-  [2_000, "2k"],
-  [4_000, "4k"],
-  [8_000, "8k"],
-  [16_000, "16k"],
-];
+import {
+  BAND_FILLS,
+  CHEVRON_DOWN_SVG,
+  LOG_MIN,
+  LOG_RANGE,
+  MAX_HZ,
+  MIN_HZ,
+  TICKS,
+} from "./constants";
 
 const hzToPercent = (hz: number) =>
   ((Math.log(THREE.MathUtils.clamp(hz, MIN_HZ, MAX_HZ)) - LOG_MIN) / LOG_RANGE) * 100;
@@ -81,12 +61,10 @@ topRow.className = "eq-top-row";
 const titleGroup = document.createElement("div");
 titleGroup.className = "eq-title-group";
 
-const CHEVRON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>`;
-
 const chartHeader = document.createElement("button");
 chartHeader.type = "button";
 chartHeader.className = "eq-chart-header";
-chartHeader.innerHTML = `<span>Ecualizador y espectro</span>${CHEVRON_SVG}`;
+chartHeader.innerHTML = `<span>Ecualizador y espectro</span>${CHEVRON_DOWN_SVG}`;
 chartHeader.setAttribute("aria-expanded", "false");
 
 const subtitle = document.createElement("span");

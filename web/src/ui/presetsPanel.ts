@@ -17,8 +17,7 @@ import {
 import { syncGuiAndSceneFromConfig } from "./gui";
 import { setOnEqualizerReset } from "./equalizerChart";
 import { PresetSelection, savePresets, UserPresetKind } from "../storage";
-
-const CHEVRON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg>`;
+import { CHEVRON_UP_SVG as CHEVRON_SVG } from "./constants";
 
 export function createPresetsPanel(initialSelection: PresetSelection): HTMLElement {
   const current: PresetSelection = { ...initialSelection };
