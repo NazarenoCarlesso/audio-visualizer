@@ -113,6 +113,8 @@ const addSlider = <K extends string, T extends Record<K, number>>(
     target[key] = value as T[typeof key];
     updateDisplay();
     options?.onChange?.(value);
+    const kind = (target as unknown) === VISUAL ? "sphere" : "equalizer";
+    window.dispatchEvent(new CustomEvent("config-dirty", { detail: kind }));
   });
 
   input.addEventListener("change", () => {

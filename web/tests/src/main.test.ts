@@ -51,10 +51,12 @@ describe("main.ts (smoke test)", () => {
     await import("../../src/main");
 
     expect(document.body.contains(canvasMock)).toBe(true);
+    expect(document.querySelector(".app-loader")).not.toBeNull();
     expect(document.querySelector(".eq-chart-panel")).not.toBeNull();
     expect(document.querySelector(".settings-panel")).not.toBeNull();
     await vi.waitFor(() => {
       expect(document.querySelector(".presets-panel")).not.toBeNull();
+      expect(document.querySelector(".app-loader")?.classList.contains("is-hidden")).toBe(true);
     });
     expect(renderMock).toHaveBeenCalledTimes(1);
   });

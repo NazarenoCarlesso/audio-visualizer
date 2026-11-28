@@ -11,10 +11,12 @@ vi.mock("../../src/presets", async (importOriginal) => {
     SPHERE_PRESETS: [
       { id: "default", label: "Default" },
       { id: "bachata", label: "Bachata" },
+      { id: "mi-esfera", label: "Mi Esfera", isCustom: true },
     ],
     EQUALIZER_PRESETS: [
       { id: "default", label: "Default" },
       { id: "guitar", label: "Guitar" },
+      { id: "mi-eq", label: "Mi EQ", isCustom: true },
     ],
     BACKGROUND_PRESETS: [
       { id: "default", label: "Default", file: "/backgrounds/default.jpg" },
@@ -110,5 +112,54 @@ describe("presetsPanel.ts", () => {
     expect(loadSpherePresetMock).not.toHaveBeenCalled();
     expect(loadEqualizerPresetMock).not.toHaveBeenCalled();
     expect(syncGuiAndSceneFromConfigMock).not.toHaveBeenCalled();
+  });
+
+  it("deshabilita Actualizar y Borrar cuando el preset activo es base, y cierra el form de Guardar con Escape o clic afuera", () => {
+    const panel = createPresetsPanel({ sphere: "default", equalizer: "default", background: "default" });
+    document.body.appendChild(panel);
+    const [sphereGroup] = Array.from(panel.querySelectorAll(".presets-group"));
+
+    const actionButtons = Array.from(sphereGroup.querySelectorAll<HTMLButtonElement>(".preset-action-btn"));
+    const updateBtn = actionButtons.find((b) => b.textContent === "Actualizar")!;
+    const saveBtn = actionButtons.find((b) => b.textContent === "Guardar")!;
+    const deleteBtn = actionButtons.find((b) => b.textContent === "Borrar")!;
+
+    expect(updateBtn.disabled).toBe(true);
+    expect(deleteBtn.disabled).toBe(true);
+
+    saveBtn.click();
+    const input = sphereGroup.querySelector<HTMLInputElement>(".preset-save-input")!;
+    expect(input).not.toBeNull();
+    expect(input.maxLength).toBe(18);
+
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(sphereGroup.querySelector(".preset-save-row")).toBeNull();
+
+    saveBtn.click();
+    expect(sphereGroup.querySelector(".preset-save-row")).not.toBeNull();
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect(sphereGroup.querySelector(".preset-save-row")).toBeNull();
+
+    panel.remove();
+  });
+
+  it("habilita Actualizar solo cuando hay cambios en su propio apartado (banderas independientes)", () => {
+    const panel = createPresetsPanel({ sphere: "mi-esfera", equalizer: "mi-eq", background: "default" });
+    const [sphereGroup, eqGroup] = Array.from(panel.querySelectorAll(".presets-group"));
+
+    const sphereUpdate = Array.from(sphereGroup.querySelectorAll<HTMLButtonElement>(".preset-action-btn"))
+      .find((b) => b.textContent === "Actualizar")!;
+    const eqUpdate = Array.from(eqGroup.querySelectorAll<HTMLButtonElement>(".preset-action-btn"))
+      .find((b) => b.textContent === "Actualizar")!;
+
+    expect(sphereUpdate.disabled).toBe(true);
+    expect(eqUpdate.disabled).toBe(true);
+
+    window.dispatchEvent(new CustomEvent("config-dirty", { detail: "sphere" }));
+    expect(sphereUpdate.disabled).toBe(false);
+    expect(eqUpdate.disabled).toBe(true);
+
+    window.dispatchEvent(new CustomEvent("config-dirty", { detail: "equalizer" }));
+    expect(eqUpdate.disabled).toBe(false);
   });
 });

@@ -67,6 +67,7 @@ const notifyChange = () => {
   refreshFftBands();
   refreshEqualizerOverlay();
   onEqualizerChange?.();
+  window.dispatchEvent(new CustomEvent("config-dirty", { detail: "equalizer" }));
 };
 
 // --- Panel raíz ---

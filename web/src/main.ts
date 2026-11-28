@@ -12,14 +12,22 @@ import { createPlayerPanel } from "./playerPanel";
 import { loadSavedPresets } from "./storage";
 import { isWebDemoMode } from "./websocket";
 import { updateWebAudioBands } from "./webAudio";
+import { mountAppLoader } from "./loader";
+import { registerShortcuts } from "./shortcuts";
+
+const appLoader = mountAppLoader();
 
 const initPresets = async () => {
-  await loadPresetsCatalog();
-  const savedPresets = loadSavedPresets();
-  applyBackgroundPreset(savedPresets.background);
-  document.body.appendChild(createPresetsPanel(savedPresets));
-  await loadConfig(savedPresets.sphere, savedPresets.equalizer);
-  syncGuiAndSceneFromConfig();
+  try {
+    await loadPresetsCatalog();
+    const savedPresets = loadSavedPresets();
+    applyBackgroundPreset(savedPresets.background);
+    document.body.appendChild(createPresetsPanel(savedPresets));
+    await loadConfig(savedPresets.sphere, savedPresets.equalizer);
+    syncGuiAndSceneFromConfig();
+  } finally {
+    appLoader.hide();
+  }
 };
 
 document.body.appendChild(renderer.domElement);
@@ -33,27 +41,7 @@ if (webDemo) {
   document.body.appendChild(createPlayerPanel());
 }
 
-window.addEventListener("keydown", (event) => {
-  if (event.key === "F11") {
-    event.preventDefault();
-    if (document.fullscreenElement) {
-      void document.exitFullscreen?.();
-    } else {
-      void document.documentElement.requestFullscreen?.();
-    }
-    return;
-  }
-
-  if (
-    (event.ctrlKey || event.metaKey) &&
-    !event.shiftKey &&
-    !event.altKey &&
-    event.key.toLowerCase() === "i"
-  ) {
-    event.preventDefault();
-    document.body.classList.toggle("ui-hidden");
-  }
-});
+registerShortcuts();
 
 const clock = new THREE.Clock();
 
