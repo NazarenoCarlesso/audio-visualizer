@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod user_presets;
+
 use std::{collections::VecDeque, sync::Arc, thread, time::Duration};
 
 use anyhow::{Context, Result};
@@ -67,6 +69,12 @@ impl AutoGain {
 
 fn main() {
     tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![
+            user_presets::list_user_presets,
+            user_presets::save_user_preset,
+            user_presets::save_user_background,
+            user_presets::delete_user_preset,
+        ])
         .setup(|_app| {
             tauri::async_runtime::spawn(async {
                 if let Err(error) = run_audio_server().await {

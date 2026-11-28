@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { BACKGROUND_PRESETS, EQUALIZER_PRESETS, SPHERE_PRESETS } from "../../src/presets";
-import { loadSavedPresets, savePresets } from "../../src/storage";
+import { BACKGROUND_PRESETS, EQUALIZER_PRESETS, SPHERE_PRESETS } from "../../../src/presets";
+import { loadSavedPresets, savePresets } from "../../../src/storage";
 
 describe("storage (localStorage presets)", () => {
   beforeEach(() => {

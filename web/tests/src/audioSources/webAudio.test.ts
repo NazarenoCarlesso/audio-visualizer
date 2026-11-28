@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FFT_BANDS, FFT_SIZE, SAMPLE_RATE } from "../../src/config";
+import { FFT_BANDS, FFT_SIZE, SAMPLE_RATE } from "../../../src/config";
 import {
   isTabCaptureActive,
   mapDbFrequencyDataToBands,
@@ -8,7 +8,7 @@ import {
   stopTabAudioCapture,
   TARGET_RMS,
   WebAutoGain,
-} from "../../src/webAudio";
+} from "../../../src/audioSources/webAudioSource";
 
 const sampleRms = (samples: Float32Array, gain: number) => {
   let sum = 0;

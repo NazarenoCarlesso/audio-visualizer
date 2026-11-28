@@ -8,12 +8,11 @@ import {
   NYQUIST_HZ,
   refreshFftBands,
   VISUAL,
-} from "./config";
-import { bloomPass } from "./scene";
-import { audioUniforms, sphere, sphereMaterial, updateSphereColors } from "./sphere";
+} from "../config";
+import { bloomPass } from "../visualizer/scene";
+import { audioUniforms, sphere, sphereMaterial, updateSphereColors } from "../visualizer/sphere";
 import { refreshEqualizerOverlay, setOnEqualizerChange } from "./equalizerChart";
-
-const CHEVRON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>`;
+import { CHEVRON_DOWN_SVG as CHEVRON_SVG } from "./constants";
 
 interface SliderHandle {
   setMin: (min: number) => void;
@@ -113,6 +112,8 @@ const addSlider = <K extends string, T extends Record<K, number>>(
     target[key] = value as T[typeof key];
     updateDisplay();
     options?.onChange?.(value);
+    const kind = (target as unknown) === VISUAL ? "sphere" : "equalizer";
+    window.dispatchEvent(new CustomEvent("config-dirty", { detail: kind }));
   });
 
   input.addEventListener("change", () => {

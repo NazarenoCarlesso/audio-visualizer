@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { FFT_BANDS, FREQUENCY, MIN_CROSSOVER_GAP_HZ } from "../../src/config";
-import { chartPanel, drawEqSpectrumChart, refreshEqualizerOverlay } from "../../src/equalizerChart";
+import { FFT_BANDS, FREQUENCY, MIN_CROSSOVER_GAP_HZ } from "../../../src/config";
+import { chartPanel, drawEqSpectrumChart, refreshEqualizerOverlay } from "../../../src/ui/equalizerChart";
 
 describe("equalizerChart.ts (Gráfico interactivo)", () => {
   beforeEach(() => {

@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("../../src/shaders/classicnoise3D.glsl", () => ({
+vi.mock("../../../src/shaders/classicnoise3D.glsl", () => ({
   default: "// mock glsl",
 }));
 
-import { audioUniforms, sphere, sphereMaterial, updateSphereColors } from "../../src/sphere";
+import { audioUniforms, sphere, sphereMaterial, updateSphereColors } from "../../../src/visualizer/sphere";
 
 describe("sphere.ts (smoke test)", () => {
   it("inicializa la malla 3D, el material y los uniforms de audio", () => {
