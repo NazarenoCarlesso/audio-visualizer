@@ -10,14 +10,16 @@ describe("storage (localStorage presets)", () => {
     expect(loadSavedPresets()).toEqual({
       sphere: "default",
       equalizer: "default",
+      background: "default",
     });
   });
 
   it("guarda y recupera la selección correctamente", () => {
-    savePresets({ sphere: "bachata", equalizer: "guitar" });
+    savePresets({ sphere: "bachata", equalizer: "guitar", background: "melancholic" });
     expect(loadSavedPresets()).toEqual({
       sphere: "bachata",
       equalizer: "guitar",
+      background: "melancholic",
     });
   });
 
@@ -26,15 +28,17 @@ describe("storage (localStorage presets)", () => {
     expect(loadSavedPresets()).toEqual({
       sphere: "default",
       equalizer: "default",
+      background: "default",
     });
 
     window.localStorage.setItem(
       "audio-visualizer:presets",
-      JSON.stringify({ sphere: "inexistente", equalizer: "guitar" }),
+      JSON.stringify({ sphere: "inexistente", equalizer: "guitar", background: "melancholic" }),
     );
     expect(loadSavedPresets()).toEqual({
       sphere: "default",
       equalizer: "guitar",
+      background: "melancholic",
     });
   });
 });

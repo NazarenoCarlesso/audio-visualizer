@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import "./styles/ui.css";
-import { VISUAL, loadConfig } from "./config";
+import { VISUAL, applyBackgroundPreset, loadConfig } from "./config";
 import { audioUniforms, sphere } from "./sphere";
 import { composer, renderer } from "./scene";
 import { chartPanel, drawEqSpectrumChart } from "./equalizerChart";
@@ -13,6 +13,7 @@ import { isWebDemoMode } from "./websocket";
 import { updateWebAudioBands } from "./webAudio";
 
 const savedPresets = loadSavedPresets();
+applyBackgroundPreset(savedPresets.background);
 loadConfig(savedPresets.sphere, savedPresets.equalizer).then(syncGuiAndSceneFromConfig);
 
 document.body.appendChild(renderer.domElement);

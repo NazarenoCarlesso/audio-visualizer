@@ -59,7 +59,7 @@ describe("Sincronización del ecualizador entre paneles y presets", () => {
   });
 
   it("al presionar Restablecer en el ecualizador, cambia el preset a Default y lo guarda en localStorage", () => {
-    const presetsPanel = createPresetsPanel({ sphere: "bachata", equalizer: "guitar" });
+    const presetsPanel = createPresetsPanel({ sphere: "bachata", equalizer: "guitar", background: "default" });
     document.body.appendChild(presetsPanel);
 
     // Simular valores modificados de Guitar
@@ -78,7 +78,7 @@ describe("Sincronización del ecualizador entre paneles y presets", () => {
     expect(FREQUENCY.equalizer.air).toBe(1);
 
     // 2. El preset de Ecualizador cambia a Default manteniendo Esfera en Bachata
-    expect(loadSavedPresets()).toEqual({ sphere: "bachata", equalizer: "default" });
+    expect(loadSavedPresets()).toEqual({ sphere: "bachata", equalizer: "default", background: "default" });
 
     const groups = presetsPanel.querySelectorAll(".presets-group");
     const eqActiveChip = groups[1].querySelector<HTMLButtonElement>(".preset-chip.is-active");

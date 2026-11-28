@@ -8,8 +8,22 @@ export const EQUALIZER_PRESETS = [
   { id: "guitar", label: "Guitar" },
 ] as const;
 
+export const BACKGROUND_PRESETS = [
+  { id: "default", label: "Default", file: "/backgrounds/default.jpg" },
+  { id: "melancholic", label: "Melancholic", file: "/backgrounds/melancholic.jpg" },
+  { id: "noir", label: "Noir", file: "/backgrounds/noir.jpg" },
+] as const;
+
 export type SpherePresetId = typeof SPHERE_PRESETS[number]["id"];
 export type EqualizerPresetId = typeof EQUALIZER_PRESETS[number]["id"];
+export type BackgroundPresetId = typeof BACKGROUND_PRESETS[number]["id"];
+
+export function applyBackgroundPreset(backgroundPreset: BackgroundPresetId = "default") {
+  const preset =
+    BACKGROUND_PRESETS.find((item) => item.id === backgroundPreset) ??
+    BACKGROUND_PRESETS[0];
+  document.body.style.backgroundImage = `url("${preset.file}")`;
+}
 
 export async function loadSpherePreset(spherePreset: SpherePresetId = "default") {
   try {

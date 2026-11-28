@@ -1,4 +1,7 @@
 import {
+  applyBackgroundPreset,
+  BACKGROUND_PRESETS,
+  BackgroundPresetId,
   EQUALIZER_PRESETS,
   EqualizerPresetId,
   loadEqualizerPreset,
@@ -98,13 +101,24 @@ export function createPresetsPanel(initialSelection: PresetSelection): HTMLEleme
     },
   );
 
+  const backgroundGroup = createPresetGroup<BackgroundPresetId>(
+    "Fondo",
+    BACKGROUND_PRESETS,
+    () => current.background,
+    async (id) => {
+      current.background = id;
+      savePresets(current);
+      applyBackgroundPreset(id);
+    },
+  );
+
   setOnEqualizerReset(() => {
     current.equalizer = "default";
     savePresets(current);
     equalizerGroup.updateActive();
   });
 
-  body.append(sphereGroup.group, equalizerGroup.group);
+  body.append(sphereGroup.group, equalizerGroup.group, backgroundGroup.group);
   panel.append(body, header);
   return panel;
 }

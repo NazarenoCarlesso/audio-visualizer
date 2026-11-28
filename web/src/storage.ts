@@ -1,4 +1,6 @@
 import {
+  BACKGROUND_PRESETS,
+  BackgroundPresetId,
   EQUALIZER_PRESETS,
   EqualizerPresetId,
   SPHERE_PRESETS,
@@ -10,11 +12,13 @@ const STORAGE_KEY = "audio-visualizer:presets";
 export interface PresetSelection {
   sphere: SpherePresetId;
   equalizer: EqualizerPresetId;
+  background: BackgroundPresetId;
 }
 
 const DEFAULT_SELECTION: PresetSelection = {
   sphere: "default",
   equalizer: "default",
+  background: "default",
 };
 
 const isSpherePresetId = (value: unknown): value is SpherePresetId =>
@@ -24,6 +28,10 @@ const isSpherePresetId = (value: unknown): value is SpherePresetId =>
 const isEqualizerPresetId = (value: unknown): value is EqualizerPresetId =>
   typeof value === "string" &&
   EQUALIZER_PRESETS.some((preset) => preset.id === value);
+
+const isBackgroundPresetId = (value: unknown): value is BackgroundPresetId =>
+  typeof value === "string" &&
+  BACKGROUND_PRESETS.some((preset) => preset.id === value);
 
 export function loadSavedPresets(): PresetSelection {
   try {
@@ -43,6 +51,9 @@ export function loadSavedPresets(): PresetSelection {
       equalizer: isEqualizerPresetId(record.equalizer)
         ? record.equalizer
         : DEFAULT_SELECTION.equalizer,
+      background: isBackgroundPresetId(record.background)
+        ? record.background
+        : DEFAULT_SELECTION.background,
     };
   } catch {
     return { ...DEFAULT_SELECTION };
