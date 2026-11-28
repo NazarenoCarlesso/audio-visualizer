@@ -4,7 +4,7 @@ import {
   setOutputVolume,
   startTabAudioCapture,
   stopTabAudioCapture,
-} from "./webAudio";
+} from "../audioSources/webAudioSource";
 
 const PLAY_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`;
 const PAUSE_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>`;

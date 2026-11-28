@@ -14,7 +14,7 @@ const {
   isTabCaptureActiveMock: vi.fn(() => false),
 }));
 
-vi.mock("../../src/webAudio", () => ({
+vi.mock("../../../src/audioSources/webAudioSource", () => ({
   loadAudioFile: loadAudioFileMock,
   setOutputVolume: setOutputVolumeMock,
   startTabAudioCapture: startTabAudioCaptureMock,
@@ -22,7 +22,7 @@ vi.mock("../../src/webAudio", () => ({
   isTabCaptureActive: isTabCaptureActiveMock,
 }));
 
-import { createPlayerPanel } from "../../src/playerPanel";
+import { createPlayerPanel } from "../../../src/ui/playerPanel";
 
 describe("playerPanel.ts", () => {
   beforeEach(() => {

@@ -1,5 +1,7 @@
-import { FFT_BANDS, FFT_SIZE } from "./config";
-import { clearBands, setBands } from "./websocket";
+import { FFT_BANDS, FFT_SIZE } from "../config";
+import { createPlayerPanel } from "../ui/playerPanel";
+import { AudioSource } from "./types";
+import { clearBands, setBands } from "./wsAudioSource";
 
 // Constantes equivalentes al backend Rust (src/main.rs)
 export const TARGET_RMS = 0.08;
@@ -220,4 +222,23 @@ export const resetWebAudioForTests = () => {
   timeDomainData = null;
   autoGain.gain = 1.0;
   clearBands();
+};
+
+let playerPanel: HTMLElement | null = null;
+
+export const webAudioSource: AudioSource = {
+  start() {
+    if (!playerPanel || !document.body.contains(playerPanel)) {
+      playerPanel = createPlayerPanel();
+      document.body.appendChild(playerPanel);
+    }
+  },
+  update(deltaSeconds: number) {
+    updateWebAudioBands(deltaSeconds);
+  },
+  stop() {
+    playerPanel?.remove();
+    playerPanel = null;
+    clearBands();
+  },
 };

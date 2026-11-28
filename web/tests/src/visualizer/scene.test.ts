@@ -52,13 +52,13 @@ vi.mock("three/addons/postprocessing/UnrealBloomPass.js", () => ({
   },
 }));
 
-vi.mock("../../src/shaders/classicnoise3D.glsl", () => ({
+vi.mock("../../../src/shaders/classicnoise3D.glsl", () => ({
   default: "// mock glsl",
 }));
 
-import { bloomPass, camera, renderer, scene } from "../../src/scene";
-import { sphere } from "../../src/sphere";
-import { VISUAL } from "../../src/config";
+import { bloomPass, camera, renderer, scene } from "../../../src/visualizer/scene";
+import { sphere } from "../../../src/visualizer/sphere";
+import { VISUAL } from "../../../src/config";
 
 describe("scene.ts (smoke test)", () => {
   it("configura la escena, cámara, luces, esfera y pases de postprocesado", () => {

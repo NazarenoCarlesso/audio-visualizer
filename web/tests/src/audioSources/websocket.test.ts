@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FFT_BANDS } from "../../src/config";
+import { FFT_BANDS } from "../../../src/config";
 
 type Listener = (event: unknown) => void;
 
@@ -48,7 +48,7 @@ describe("websocket.ts", () => {
   });
 
   it("actualiza bands al recibir un array válido de 64 números finitos e ignora mensajes inválidos", async () => {
-    const mod = await import("../../src/websocket");
+    const mod = await import("../../../src/audioSources/wsAudioSource");
     expect(MockWebSocket.instances).toHaveLength(1);
     const ws = MockWebSocket.instances[0];
     expect(ws.url).toBe("ws://127.0.0.1:9001");
@@ -67,7 +67,7 @@ describe("websocket.ts", () => {
   });
 
   it("cierra el socket ante error y reconecta automáticamente tras 1000ms al cerrarse", async () => {
-    await import("../../src/websocket");
+    await import("../../../src/audioSources/wsAudioSource");
     expect(MockWebSocket.instances).toHaveLength(1);
     const first = MockWebSocket.instances[0];
 

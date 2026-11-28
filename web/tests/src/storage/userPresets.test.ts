@@ -6,7 +6,7 @@ import {
   loadUserPresets,
   sanitizePresetId,
   saveUserDataPreset,
-} from "../../src/userPresets";
+} from "../../../src/storage";
 import {
   BACKGROUND_PRESETS,
   createCustomBackgroundPreset,
@@ -15,7 +15,7 @@ import {
   EQUALIZER_PRESETS,
   removeCustomPreset,
   SPHERE_PRESETS,
-} from "../../src/presets";
+} from "../../../src/presets";
 
 describe("userPresets.ts", () => {
   beforeEach(() => {
@@ -63,7 +63,8 @@ describe("userPresets.ts", () => {
     expect(loaded).toEqual({ sphere: [], equalizer: [], background: [] });
   });
 
-  it("delega en Tauri invoke cuando __TAURI_INTERNALS__ está disponible", async () => {
+  it("delega en Tauri invoke cuando VITE_WEB_DEMO es false y __TAURI_INTERNALS__ está disponible", async () => {
+    vi.stubEnv("VITE_WEB_DEMO", "false");
     const invoke = vi.fn().mockResolvedValue({
       sphere: [{ id: "neon", label: "Neon", data: { sphereSize: 2.5 } }],
       equalizer: [],
@@ -71,11 +72,15 @@ describe("userPresets.ts", () => {
     });
     window.__TAURI_INTERNALS__ = { invoke };
 
-    const loaded = await loadUserPresets();
-    expect(invoke).toHaveBeenCalledWith("list_user_presets", undefined);
-    expect(loaded.sphere).toHaveLength(1);
-    expect(loaded.background).toHaveLength(1);
-    expect(getUserSpherePresetData("neon")).toEqual({ sphereSize: 2.5 });
+    try {
+      const loaded = await loadUserPresets();
+      expect(invoke).toHaveBeenCalledWith("list_user_presets", undefined);
+      expect(loaded.sphere).toHaveLength(1);
+      expect(loaded.background).toHaveLength(1);
+      expect(getUserSpherePresetData("neon")).toEqual({ sphereSize: 2.5 });
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("bloquea colisiones con presets base (sin importar mayúsculas/espacios) y protege built-ins al borrar", async () => {

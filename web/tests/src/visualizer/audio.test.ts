@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { FFT_BANDS, FREQUENCY, VISUAL } from "../../src/config";
+import { FFT_BANDS, FREQUENCY, VISUAL } from "../../../src/config";
 
 const mockBands = new Float32Array(FFT_BANDS);
 
-vi.mock("../../src/websocket", () => ({
+vi.mock("../../../src/audioSources/wsAudioSource", () => ({
   get bands() {
     return mockBands;
   },
 }));
 
-import { processAudioFrame } from "../../src/audio";
+import { processAudioFrame } from "../../../src/visualizer/audio";
 
 describe("audio.ts (processAudioFrame)", () => {
   beforeEach(() => {

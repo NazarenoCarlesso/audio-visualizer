@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import classicNoise3D from "./shaders/classicnoise3D.glsl?raw";
-import { VISUAL, EQ_BAND_DEFINITIONS } from "./config";
+import classicNoise3D from "../shaders/classicnoise3D.glsl?raw";
+import { VISUAL, EQ_BAND_DEFINITIONS } from "../config";
 
 // El shader comparte con Rust las bandas ya suavizadas y calcula el desplazamiento
 // en la GPU. `cnoise` aporta variacion organica al relieve del audio.

@@ -5,8 +5,8 @@ import {
   EQ_BAND_DEFINITIONS,
   fftBandsByEqualizerRange,
   FREQUENCY,
-} from "./config";
-import { bands } from "./websocket";
+} from "../config";
+import { bands } from "../audioSources/wsAudioSource";
 
 const smoothedBands = new Float32Array(EQ_BAND_DEFINITIONS.length);
 const smoothedSpectrumBands = new Float32Array(FFT_BANDS);

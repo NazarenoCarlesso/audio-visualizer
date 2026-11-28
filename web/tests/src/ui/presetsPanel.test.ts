@@ -4,8 +4,8 @@ const loadSpherePresetMock = vi.fn().mockResolvedValue(undefined);
 const loadEqualizerPresetMock = vi.fn().mockResolvedValue(undefined);
 const syncGuiAndSceneFromConfigMock = vi.fn();
 
-vi.mock("../../src/presets", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../src/presets")>();
+vi.mock("../../../src/presets", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../src/presets")>();
   return {
     ...actual,
     SPHERE_PRESETS: [
@@ -36,16 +36,16 @@ vi.mock("../../src/presets", async (importOriginal) => {
   };
 });
 
-vi.mock("../../src/gui", () => ({
+vi.mock("../../../src/ui/gui", () => ({
   syncGuiAndSceneFromConfig: () => syncGuiAndSceneFromConfigMock(),
 }));
 
-vi.mock("../../src/equalizerChart", () => ({
+vi.mock("../../../src/ui/equalizerChart", () => ({
   setOnEqualizerReset: vi.fn(),
 }));
 
-import { createPresetsPanel } from "../../src/presetsPanel";
-import { loadSavedPresets } from "../../src/storage";
+import { createPresetsPanel } from "../../../src/ui/presetsPanel";
+import { loadSavedPresets } from "../../../src/storage";
 
 describe("presetsPanel.ts", () => {
   beforeEach(() => {

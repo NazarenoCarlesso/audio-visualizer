@@ -2,18 +2,17 @@ import * as THREE from "three";
 import "./styles/ui.css";
 import { VISUAL } from "./config";
 import { applyBackgroundPreset, loadConfig, loadPresetsCatalog } from "./presets";
-import { audioUniforms, sphere } from "./sphere";
-import { composer, renderer } from "./scene";
-import { chartPanel, drawEqSpectrumChart } from "./equalizerChart";
-import { processAudioFrame } from "./audio";
-import { syncGuiAndSceneFromConfig } from "./gui";
-import { createPresetsPanel } from "./presetsPanel";
-import { createPlayerPanel } from "./playerPanel";
+import { audioUniforms, composer, processAudioFrame, renderer, sphere } from "./visualizer";
+import {
+  chartPanel,
+  createPresetsPanel,
+  drawEqSpectrumChart,
+  mountAppLoader,
+  registerShortcuts,
+  syncGuiAndSceneFromConfig,
+} from "./ui";
 import { loadSavedPresets } from "./storage";
-import { isWebDemoMode } from "./websocket";
-import { updateWebAudioBands } from "./webAudio";
-import { mountAppLoader } from "./loader";
-import { registerShortcuts } from "./shortcuts";
+import { createAudioSource } from "./audioSources";
 
 const appLoader = mountAppLoader();
 
@@ -36,10 +35,8 @@ document.body.appendChild(chartPanel);
 
 void initPresets();
 
-const webDemo = isWebDemoMode();
-if (webDemo) {
-  document.body.appendChild(createPlayerPanel());
-}
+const audioSource = createAudioSource();
+audioSource.start();
 
 registerShortcuts();
 
@@ -53,9 +50,7 @@ const animate = () => {
   const delta = clock.getDelta();
   audioUniforms.uTime.value += delta;
 
-  if (webDemo) {
-    updateWebAudioBands(delta);
-  }
+  audioSource.update(delta);
 
   const { smoothedBands, globalAmplitude, smoothedSpectrumBands } = processAudioFrame(delta);
   drawEqSpectrumChart(smoothedSpectrumBands);

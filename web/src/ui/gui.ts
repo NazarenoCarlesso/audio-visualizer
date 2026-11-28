@@ -8,9 +8,9 @@ import {
   NYQUIST_HZ,
   refreshFftBands,
   VISUAL,
-} from "./config";
-import { bloomPass } from "./scene";
-import { audioUniforms, sphere, sphereMaterial, updateSphereColors } from "./sphere";
+} from "../config";
+import { bloomPass } from "../visualizer/scene";
+import { audioUniforms, sphere, sphereMaterial, updateSphereColors } from "../visualizer/sphere";
 import { refreshEqualizerOverlay, setOnEqualizerChange } from "./equalizerChart";
 
 const CHEVRON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>`;

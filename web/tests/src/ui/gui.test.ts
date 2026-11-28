@@ -29,21 +29,21 @@ const {
   updateSphereColorsMock: vi.fn(),
 }));
 
-vi.mock("../../src/scene", () => ({
+vi.mock("../../../src/visualizer/scene", () => ({
   bloomPass: bloomPassMock,
   composer: { render: vi.fn() },
   renderer: { domElement: document.createElement("canvas") },
 }));
 
-vi.mock("../../src/sphere", () => ({
+vi.mock("../../../src/visualizer/sphere", () => ({
   audioUniforms: audioUniformsMock,
   sphere: sphereMock,
   sphereMaterial: sphereMaterialMock,
   updateSphereColors: updateSphereColorsMock,
 }));
 
-import { FREQUENCY, MIN_CROSSOVER_GAP_HZ, VISUAL } from "../../src/config";
-import { syncGuiAndSceneFromConfig } from "../../src/gui";
+import { FREQUENCY, MIN_CROSSOVER_GAP_HZ, VISUAL } from "../../../src/config";
+import { syncGuiAndSceneFromConfig } from "../../../src/ui/gui";
 
 const findControlByLabel = (labelPrefix: string) => {
   const controls = Array.from(document.querySelectorAll<HTMLElement>(".setting-control"));

@@ -1,4 +1,5 @@
-import { FFT_BANDS } from "./config";
+import { FFT_BANDS } from "../config";
+import { AudioSource } from "./types";
 
 export let bands = new Float32Array(FFT_BANDS);
 
@@ -51,3 +52,15 @@ function connectWebSocket() {
 if (!isWebDemoMode() && (isTauri || isLocalhost)) {
   connectWebSocket();
 }
+
+export const wsAudioSource: AudioSource = {
+  start() {
+    // La conexión WebSocket con Rust se inicializa al cargar el módulo fuera de modo web demo.
+  },
+  update() {
+    // Las bandas se actualizan de forma reactiva al recibir mensajes del WebSocket.
+  },
+  stop() {
+    clearBands();
+  },
+};

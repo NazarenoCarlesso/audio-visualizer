@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Mockear módulos WebGL/Three.js que no son necesarios para testear la sincronización del DOM.
-vi.mock("../../src/scene", () => ({
+vi.mock("../../../src/visualizer/scene", () => ({
   bloomPass: { strength: 1.2, radius: 0.1, threshold: 0.1 },
   composer: { render: vi.fn() },
   renderer: { domElement: document.createElement("canvas") },
 }));
 
-vi.mock("../../src/sphere", () => ({
+vi.mock("../../../src/visualizer/sphere", () => ({
   audioUniforms: {
     uAudioDeformation: { value: 1.66 },
     uPoleInfluence: { value: 0.75 },
@@ -29,12 +29,12 @@ vi.mock("../../src/sphere", () => ({
   updateSphereColors: vi.fn(),
 }));
 
-import { FREQUENCY } from "../../src/config";
-import { EQUALIZER_PRESETS, SPHERE_PRESETS } from "../../src/presets";
-import { chartPanel } from "../../src/equalizerChart";
-import "../../src/gui";
-import { createPresetsPanel } from "../../src/presetsPanel";
-import { loadSavedPresets } from "../../src/storage";
+import { FREQUENCY } from "../../../src/config";
+import { EQUALIZER_PRESETS, SPHERE_PRESETS } from "../../../src/presets";
+import { chartPanel } from "../../../src/ui/equalizerChart";
+import "../../../src/ui/gui";
+import { createPresetsPanel } from "../../../src/ui/presetsPanel";
+import { loadSavedPresets } from "../../../src/storage";
 
 const findSliderByLabel = (labelPrefix: string): HTMLInputElement => {
   const controls = Array.from(document.querySelectorAll<HTMLElement>(".setting-control"));

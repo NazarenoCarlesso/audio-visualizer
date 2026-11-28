@@ -5,7 +5,7 @@ const { renderMock, canvasMock } = vi.hoisted(() => ({
   canvasMock: document.createElement("canvas"),
 }));
 
-vi.mock("../../src/scene", () => ({
+vi.mock("../../src/visualizer/scene", () => ({
   bloomPass: { strength: 1.2, radius: 0.1, threshold: 0.1 },
   composer: { render: renderMock },
   renderer: { domElement: canvasMock },

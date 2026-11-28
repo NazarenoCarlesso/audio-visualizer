@@ -9,7 +9,7 @@ import {
   MIN_CROSSOVER_GAP_HZ,
   NYQUIST_HZ,
   refreshFftBands,
-} from "./config";
+} from "../config";
 
 const MIN_HZ = 20;
 const MAX_HZ = NYQUIST_HZ;
