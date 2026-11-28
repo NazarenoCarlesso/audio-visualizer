@@ -7,7 +7,10 @@ import { chartPanel, drawEqSpectrumChart } from "./equalizerChart";
 import { processAudioFrame } from "./audio";
 import { syncGuiAndSceneFromConfig } from "./gui";
 import { createPresetsPanel } from "./presetsPanel";
+import { createPlayerPanel } from "./playerPanel";
 import { loadSavedPresets } from "./storage";
+import { isWebDemoMode } from "./websocket";
+import { updateWebAudioBands } from "./webAudio";
 
 const savedPresets = loadSavedPresets();
 loadConfig(savedPresets.sphere, savedPresets.equalizer).then(syncGuiAndSceneFromConfig);
@@ -18,6 +21,11 @@ document.body.appendChild(chartPanel);
 
 document.body.appendChild(createPresetsPanel(savedPresets));
 
+const webDemo = isWebDemoMode();
+if (webDemo) {
+  document.body.appendChild(createPlayerPanel());
+}
+
 const clock = new THREE.Clock();
 
 let animatedRotationY = 0;
@@ -27,6 +35,10 @@ const animate = () => {
 
   const delta = clock.getDelta();
   audioUniforms.uTime.value += delta;
+
+  if (webDemo) {
+    updateWebAudioBands(delta);
+  }
 
   const { smoothedBands, globalAmplitude, smoothedSpectrumBands } = processAudioFrame(delta);
   drawEqSpectrumChart(smoothedSpectrumBands);

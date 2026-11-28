@@ -63,7 +63,7 @@ export const VISUAL = {
   sphereSize: 3, // Tamano general del icosaedro.
   detail: 30, // Detalle de la malla; bajalo si el equipo va lento.
   wireOpacity: 0.5, // Opacidad de la malla (0 = invisible, 1 = opaca).
-  audioDeformation: 1.66, // Fuerza con la que el volumen de audio empuja la superficie.
+  audioDeformation: 1, // Fuerza con la que el volumen de audio empuja la superficie.
   poleInfluence: 0.75, // Mezcla sonido global en los polos (0 = desactivado).
   poleBlend: 2, // A mayor valor, el efecto global queda concentrado cerca de los polos.
   seamInfluence: 0.75, // Mezcla las bandas en la union entre agudos y graves.
@@ -79,7 +79,7 @@ export const VISUAL = {
   colorLightness: 0.55, // Luminosidad; debe ser alta para que el bloom ilumine la malla.
   bloomStrength: 1.2, // Intensidad del halo.
   bloomRadius: 0.1, // Tamano y suavidad del halo.
-  bloomThreshold: 0.1, // Brillo minimo de los pixeles que generan bloom.
+  bloomThreshold: 0, // Brillo minimo de los pixeles que generan bloom.
   sectorEdgeBlend: 0.66, // Suavizado en bordes entre sectores (0 = borde duro, 1 = muy suave).
   attackSpeed: 24, // Rapidez con la que la malla responde al sonido.
   releaseSpeed: 12, // Rapidez con la que vuelve a su forma base.

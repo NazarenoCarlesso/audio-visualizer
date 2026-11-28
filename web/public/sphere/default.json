@@ -2,7 +2,7 @@
     "sphereSize": 3,
     "detail": 30,
     "wireOpacity": 0.5,
-    "audioDeformation": 1.66,
+    "audioDeformation": 1,
     "poleInfluence": 0.75,
     "poleBlend": 2,
     "seamInfluence": 0.75,
