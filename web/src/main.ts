@@ -6,12 +6,17 @@ import { composer, renderer } from "./scene";
 import { chartPanel, drawEqSpectrumChart } from "./equalizerChart";
 import { processAudioFrame } from "./audio";
 import { syncGuiAndSceneFromConfig } from "./gui";
+import { createPresetsPanel } from "./presetsPanel";
+import { loadSavedPresets } from "./storage";
 
-loadConfig().then(syncGuiAndSceneFromConfig);
+const savedPresets = loadSavedPresets();
+loadConfig(savedPresets.sphere, savedPresets.equalizer).then(syncGuiAndSceneFromConfig);
 
 document.body.appendChild(renderer.domElement);
 
 document.body.appendChild(chartPanel);
+
+document.body.appendChild(createPresetsPanel(savedPresets));
 
 const clock = new THREE.Clock();
 

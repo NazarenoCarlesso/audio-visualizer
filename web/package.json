@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build"
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "lil-gui": "^0.21.0",
@@ -13,8 +16,11 @@
   },
   "devDependencies": {
     "@types/three": "^0.170.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "happy-dom": "^21.0.4",
     "typescript": "^5.7.2",
     "vite": "^6.0.1",
-    "vite-plugin-glsl": "^1.6.2"
+    "vite-plugin-glsl": "^1.6.2",
+    "vitest": "^5.1.2"
   }
 }

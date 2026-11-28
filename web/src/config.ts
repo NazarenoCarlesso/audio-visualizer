@@ -1,18 +1,33 @@
-export async function loadConfig(
-  spherePreset = "default",
-  equalizerPreset = "default",
-) {
-  try {
-    const [sphereRes, equalizerRes] = await Promise.all([
-      fetch(`/sphere/${spherePreset}.json`),
-      fetch(`/equalizer/${equalizerPreset}.json`),
-    ]);
+export const SPHERE_PRESETS = [
+  { id: "default", label: "Default" },
+  { id: "bachata", label: "Bachata" },
+] as const;
 
+export const EQUALIZER_PRESETS = [
+  { id: "default", label: "Default" },
+  { id: "guitar", label: "Guitar" },
+] as const;
+
+export type SpherePresetId = typeof SPHERE_PRESETS[number]["id"];
+export type EqualizerPresetId = typeof EQUALIZER_PRESETS[number]["id"];
+
+export async function loadSpherePreset(spherePreset: SpherePresetId = "default") {
+  try {
+    const sphereRes = await fetch(`/sphere/${spherePreset}.json`);
     if (sphereRes.ok) {
       const sphereData = await sphereRes.json();
       Object.assign(VISUAL, sphereData);
     }
+  } catch (error) {
+    console.error("Error al cargar la configuración de la esfera.", error);
+  }
+}
 
+export async function loadEqualizerPreset(
+  equalizerPreset: EqualizerPresetId = "default",
+) {
+  try {
+    const equalizerRes = await fetch(`/equalizer/${equalizerPreset}.json`);
     if (equalizerRes.ok) {
       const eqData = await equalizerRes.json();
       if (typeof eqData.floorHz === "number") {
@@ -29,8 +44,18 @@ export async function loadConfig(
       }
     }
   } catch (error) {
-    console.error("Error al cargar la configuración.", error);
+    console.error("Error al cargar la configuración del ecualizador.", error);
   }
+}
+
+export async function loadConfig(
+  spherePreset: SpherePresetId = "default",
+  equalizerPreset: EqualizerPresetId = "default",
+) {
+  await Promise.all([
+    loadSpherePreset(spherePreset),
+    loadEqualizerPreset(equalizerPreset),
+  ]);
 }
 
 export const VISUAL = {
