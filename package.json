@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "tauri dev",
     "build": "tauri build",
+    "test": "cargo test && npm --prefix web test",
+    "test:coverage": "cargo llvm-cov --html && npm --prefix web run test:coverage",
     "tauri": "tauri"
   },
   "devDependencies": {

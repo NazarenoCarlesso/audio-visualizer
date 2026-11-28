@@ -58,6 +58,11 @@ export const setOnEqualizerChange = (callback: () => void) => {
   onEqualizerChange = callback;
 };
 
+let onEqualizerReset: (() => void) | null = null;
+export const setOnEqualizerReset = (callback: () => void) => {
+  onEqualizerReset = callback;
+};
+
 const notifyChange = () => {
   refreshFftBands();
   refreshEqualizerOverlay();
@@ -111,6 +116,7 @@ resetBtn.addEventListener("click", () => {
     FREQUENCY.equalizer[band.key] = 1;
   }
   notifyChange();
+  onEqualizerReset?.();
 });
 
 actionsRow.append(resetBtn);

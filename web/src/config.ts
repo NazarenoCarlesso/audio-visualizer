@@ -1,18 +1,47 @@
-export async function loadConfig(
-  spherePreset = "default",
-  equalizerPreset = "default",
-) {
-  try {
-    const [sphereRes, equalizerRes] = await Promise.all([
-      fetch(`/sphere/${spherePreset}.json`),
-      fetch(`/equalizer/${equalizerPreset}.json`),
-    ]);
+export const SPHERE_PRESETS = [
+  { id: "default", label: "Default" },
+  { id: "bachata", label: "Bachata" },
+] as const;
 
+export const EQUALIZER_PRESETS = [
+  { id: "default", label: "Default" },
+  { id: "guitar", label: "Guitar" },
+] as const;
+
+export const BACKGROUND_PRESETS = [
+  { id: "default", label: "Default", file: "/backgrounds/default.jpg" },
+  { id: "melancholic", label: "Melancholic", file: "/backgrounds/melancholic.jpg" },
+  { id: "noir", label: "Noir", file: "/backgrounds/noir.jpg" },
+] as const;
+
+export type SpherePresetId = typeof SPHERE_PRESETS[number]["id"];
+export type EqualizerPresetId = typeof EQUALIZER_PRESETS[number]["id"];
+export type BackgroundPresetId = typeof BACKGROUND_PRESETS[number]["id"];
+
+export function applyBackgroundPreset(backgroundPreset: BackgroundPresetId = "default") {
+  const preset =
+    BACKGROUND_PRESETS.find((item) => item.id === backgroundPreset) ??
+    BACKGROUND_PRESETS[0];
+  document.body.style.backgroundImage = `url("${preset.file}")`;
+}
+
+export async function loadSpherePreset(spherePreset: SpherePresetId = "default") {
+  try {
+    const sphereRes = await fetch(`/sphere/${spherePreset}.json`);
     if (sphereRes.ok) {
       const sphereData = await sphereRes.json();
       Object.assign(VISUAL, sphereData);
     }
+  } catch (error) {
+    console.error("Error al cargar la configuración de la esfera.", error);
+  }
+}
 
+export async function loadEqualizerPreset(
+  equalizerPreset: EqualizerPresetId = "default",
+) {
+  try {
+    const equalizerRes = await fetch(`/equalizer/${equalizerPreset}.json`);
     if (equalizerRes.ok) {
       const eqData = await equalizerRes.json();
       if (typeof eqData.floorHz === "number") {
@@ -29,8 +58,18 @@ export async function loadConfig(
       }
     }
   } catch (error) {
-    console.error("Error al cargar la configuración.", error);
+    console.error("Error al cargar la configuración del ecualizador.", error);
   }
+}
+
+export async function loadConfig(
+  spherePreset: SpherePresetId = "default",
+  equalizerPreset: EqualizerPresetId = "default",
+) {
+  await Promise.all([
+    loadSpherePreset(spherePreset),
+    loadEqualizerPreset(equalizerPreset),
+  ]);
 }
 
 export const VISUAL = {
@@ -38,7 +77,7 @@ export const VISUAL = {
   sphereSize: 3, // Tamano general del icosaedro.
   detail: 30, // Detalle de la malla; bajalo si el equipo va lento.
   wireOpacity: 0.5, // Opacidad de la malla (0 = invisible, 1 = opaca).
-  audioDeformation: 1.66, // Fuerza con la que el volumen de audio empuja la superficie.
+  audioDeformation: 1, // Fuerza con la que el volumen de audio empuja la superficie.
   poleInfluence: 0.75, // Mezcla sonido global en los polos (0 = desactivado).
   poleBlend: 2, // A mayor valor, el efecto global queda concentrado cerca de los polos.
   seamInfluence: 0.75, // Mezcla las bandas en la union entre agudos y graves.
@@ -54,7 +93,7 @@ export const VISUAL = {
   colorLightness: 0.55, // Luminosidad; debe ser alta para que el bloom ilumine la malla.
   bloomStrength: 1.2, // Intensidad del halo.
   bloomRadius: 0.1, // Tamano y suavidad del halo.
-  bloomThreshold: 0.1, // Brillo minimo de los pixeles que generan bloom.
+  bloomThreshold: 0, // Brillo minimo de los pixeles que generan bloom.
   sectorEdgeBlend: 0.66, // Suavizado en bordes entre sectores (0 = borde duro, 1 = muy suave).
   attackSpeed: 24, // Rapidez con la que la malla responde al sonido.
   releaseSpeed: 12, // Rapidez con la que vuelve a su forma base.

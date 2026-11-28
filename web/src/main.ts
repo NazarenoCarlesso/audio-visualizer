@@ -1,17 +1,31 @@
 import * as THREE from "three";
 import "./styles/ui.css";
-import { VISUAL, loadConfig } from "./config";
+import { VISUAL, applyBackgroundPreset, loadConfig } from "./config";
 import { audioUniforms, sphere } from "./sphere";
 import { composer, renderer } from "./scene";
 import { chartPanel, drawEqSpectrumChart } from "./equalizerChart";
 import { processAudioFrame } from "./audio";
 import { syncGuiAndSceneFromConfig } from "./gui";
+import { createPresetsPanel } from "./presetsPanel";
+import { createPlayerPanel } from "./playerPanel";
+import { loadSavedPresets } from "./storage";
+import { isWebDemoMode } from "./websocket";
+import { updateWebAudioBands } from "./webAudio";
 
-loadConfig().then(syncGuiAndSceneFromConfig);
+const savedPresets = loadSavedPresets();
+applyBackgroundPreset(savedPresets.background);
+loadConfig(savedPresets.sphere, savedPresets.equalizer).then(syncGuiAndSceneFromConfig);
 
 document.body.appendChild(renderer.domElement);
 
 document.body.appendChild(chartPanel);
+
+document.body.appendChild(createPresetsPanel(savedPresets));
+
+const webDemo = isWebDemoMode();
+if (webDemo) {
+  document.body.appendChild(createPlayerPanel());
+}
 
 const clock = new THREE.Clock();
 
@@ -22,6 +36,10 @@ const animate = () => {
 
   const delta = clock.getDelta();
   audioUniforms.uTime.value += delta;
+
+  if (webDemo) {
+    updateWebAudioBands(delta);
+  }
 
   const { smoothedBands, globalAmplitude, smoothedSpectrumBands } = processAudioFrame(delta);
   drawEqSpectrumChart(smoothedSpectrumBands);

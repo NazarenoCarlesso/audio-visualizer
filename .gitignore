@@ -2,6 +2,8 @@
 /node_modules/
 /gen/schemas/
 /web/dist/
+/web/coverage/
 /web/node_modules/
 *.log
+.env.local
 .DS_Store

@@ -1,11 +1,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use std::{collections::VecDeque, thread, time::Duration};
+use std::{collections::VecDeque, sync::Arc, thread, time::Duration};
 
 use anyhow::{Context, Result};
 use cpal::traits::{DeviceTrait, HostTrait};
 use futures_util::SinkExt;
-use realfft::{num_complex::Complex, RealFftPlanner};
+use realfft::{num_complex::Complex, RealFftPlanner, RealToComplex};
 use tokio::{
     net::{TcpListener, TcpStream},
     sync::{oneshot, watch},
@@ -113,6 +113,96 @@ fn capture_loop(frequencies: watch::Sender<Vec<f32>>, ready: oneshot::Sender<Res
     }
 }
 
+struct FftProcessor {
+    sample_queue: VecDeque<f32>,
+    fft: Arc<dyn RealToComplex<f32>>,
+    input: Vec<f32>,
+    processed_input: Vec<f32>,
+    auto_gain: AutoGain,
+    spectrum: Vec<Complex<f32>>,
+    scratch: Vec<Complex<f32>>,
+    window: Vec<f32>,
+    hop_duration: f32,
+    has_window: bool,
+}
+
+impl FftProcessor {
+    fn new() -> Self {
+        let mut planner = RealFftPlanner::<f32>::new();
+        let fft = planner.plan_fft_forward(FFT_SIZE);
+        let spectrum = fft.make_output_vec();
+        let scratch = fft.make_scratch_vec();
+        let window = (0..FFT_SIZE)
+            .map(|i| 0.5 - 0.5 * (std::f32::consts::TAU * i as f32 / (FFT_SIZE - 1) as f32).cos())
+            .collect();
+
+        Self {
+            sample_queue: VecDeque::with_capacity(FFT_SIZE * 2),
+            fft,
+            input: vec![0.0; FFT_SIZE],
+            processed_input: vec![0.0; FFT_SIZE],
+            auto_gain: AutoGain::default(),
+            spectrum,
+            scratch,
+            window,
+            hop_duration: FFT_HOP_SIZE as f32 / SAMPLE_RATE as f32,
+            has_window: false,
+        }
+    }
+
+    fn push_stereo_bytes(&mut self, bytes: &mut VecDeque<u8>) {
+        let sample_bytes = CHANNELS * std::mem::size_of::<f32>();
+        while bytes.len() >= sample_bytes {
+            let left = take_f32(bytes);
+            let right = take_f32(bytes);
+            self.sample_queue.push_back((left + right) * 0.5);
+        }
+    }
+
+    fn next_bands(&mut self) -> Result<Option<Vec<f32>>> {
+        if self.has_window {
+            if self.sample_queue.len() < FFT_HOP_SIZE {
+                return Ok(None);
+            }
+            self.input.copy_within(FFT_HOP_SIZE.., 0);
+            for sample in &mut self.input[FFT_SIZE - FFT_HOP_SIZE..] {
+                *sample = self
+                    .sample_queue
+                    .pop_front()
+                    .expect("se validó el tamaño del bloque");
+            }
+        } else {
+            if self.sample_queue.len() < FFT_SIZE {
+                return Ok(None);
+            }
+            for sample in &mut self.input {
+                *sample = self
+                    .sample_queue
+                    .pop_front()
+                    .expect("se validó el tamaño del bloque");
+            }
+            self.has_window = true;
+        }
+
+        self.processed_input.copy_from_slice(&self.input);
+        let has_signal = self
+            .auto_gain
+            .apply(&mut self.processed_input, self.hop_duration);
+        if !has_signal {
+            return Ok(Some(vec![0.0; BANDS]));
+        }
+
+        for (sample, weight) in self.processed_input.iter_mut().zip(&self.window) {
+            *sample *= weight;
+        }
+        self.fft
+            .process_with_scratch(&mut self.processed_input, &mut self.spectrum, &mut self.scratch)
+            .context("Error calculando FFT")?;
+
+        Ok(Some(spectrum_to_bands(&self.spectrum)))
+    }
+}
+
 fn capture(frequencies: watch::Sender<Vec<f32>>, ready: oneshot::Sender<Result<()>>) -> Result<()> {
     initialize_mta()
         .ok()
@@ -150,20 +240,7 @@ fn capture(frequencies: watch::Sender<Vec<f32>>, ready: oneshot::Sender<Result<(
     println!("Capturando loopback WASAPI ({SAMPLE_RATE} Hz)");
 
     let mut byte_queue = VecDeque::with_capacity(FFT_SIZE * CHANNELS * 4 * 4);
-    let mut sample_queue = VecDeque::with_capacity(FFT_SIZE * 2);
-    let mut planner = RealFftPlanner::<f32>::new();
-    let fft = planner.plan_fft_forward(FFT_SIZE);
-    let mut input = vec![0.0; FFT_SIZE];
-    let mut processed_input = vec![0.0; FFT_SIZE];
-    let mut auto_gain = AutoGain::default();
-    let mut spectrum = fft.make_output_vec();
-    let mut scratch = fft.make_scratch_vec();
-    let window: Vec<f32> = (0..FFT_SIZE)
-        .map(|i| 0.5 - 0.5 * (std::f32::consts::TAU * i as f32 / (FFT_SIZE - 1) as f32).cos())
-        .collect();
-    let sample_bytes = CHANNELS * std::mem::size_of::<f32>();
-    let hop_duration = FFT_HOP_SIZE as f32 / SAMPLE_RATE as f32;
-    let mut has_window = false;
+    let mut processor = FftProcessor::new();
 
     loop {
         if audio_client
@@ -176,50 +253,9 @@ fn capture(frequencies: watch::Sender<Vec<f32>>, ready: oneshot::Sender<Result<(
                 .context("Error leyendo muestras WASAPI")?;
         }
 
-        while byte_queue.len() >= sample_bytes {
-            let left = take_f32(&mut byte_queue);
-            let right = take_f32(&mut byte_queue);
-            sample_queue.push_back((left + right) * 0.5);
-        }
-
-        loop {
-            if has_window {
-                if sample_queue.len() < FFT_HOP_SIZE {
-                    break;
-                }
-                input.copy_within(FFT_HOP_SIZE.., 0);
-                for sample in &mut input[FFT_SIZE - FFT_HOP_SIZE..] {
-                    *sample = sample_queue
-                        .pop_front()
-                        .expect("se validó el tamaño del bloque");
-                }
-            } else {
-                if sample_queue.len() < FFT_SIZE {
-                    break;
-                }
-                for sample in &mut input {
-                    *sample = sample_queue
-                        .pop_front()
-                        .expect("se validó el tamaño del bloque");
-                }
-                has_window = true;
-            }
-
-            processed_input.copy_from_slice(&input);
-            let has_signal = auto_gain.apply(&mut processed_input, hop_duration);
-            if has_signal {
-                for (sample, weight) in processed_input.iter_mut().zip(&window) {
-                    *sample *= weight;
-                }
-            }
-            fft.process_with_scratch(&mut processed_input, &mut spectrum, &mut scratch)
-                .context("Error calculando FFT")?;
-
-            if has_signal {
-                frequencies.send_replace(spectrum_to_bands(&spectrum));
-            } else {
-                frequencies.send_replace(vec![0.0; BANDS]);
-            }
+        processor.push_stereo_bytes(&mut byte_queue);
+        while let Some(bands) = processor.next_bands()? {
+            frequencies.send_replace(bands);
         }
 
         thread::sleep(Duration::from_millis(5));
@@ -369,5 +405,166 @@ mod tests {
 
     fn sample_rms(samples: &[f32]) -> f32 {
         (samples.iter().map(|sample| sample * sample).sum::<f32>() / samples.len() as f32).sqrt()
+    }
+
+    #[test]
+    fn spectrum_to_bands_returns_exact_band_count_and_clamps_range() {
+        let silent = vec![Complex::new(0.0, 0.0); FFT_SIZE / 2 + 1];
+        let silent_bands = spectrum_to_bands(&silent);
+        assert_eq!(silent_bands.len(), BANDS);
+        assert!(silent_bands.iter().all(|&value| value == 0.0));
+
+        let mut loud = silent;
+        loud[64] = Complex::new(10_000.0, 0.0);
+        let loud_bands = spectrum_to_bands(&loud);
+        assert_eq!(loud_bands.len(), BANDS);
+        assert!(loud_bands.iter().all(|&value| (0.0..=1.0).contains(&value)));
+        assert!(loud_bands.iter().any(|&value| (value - 1.0).abs() < 1e-6));
+    }
+
+    #[test]
+    fn auto_gain_respects_min_and_max_bounds_and_resets_during_silence() {
+        let frame_duration = FFT_HOP_SIZE as f32 / SAMPLE_RATE as f32;
+
+        let mut loud_gain = AutoGain::default();
+        for _ in 0..1000 {
+            let mut loud = vec![10.0; FFT_SIZE];
+            assert!(loud_gain.apply(&mut loud, frame_duration));
+        }
+        assert!(loud_gain.gain >= MIN_AUTO_GAIN - 1e-6);
+        assert!((loud_gain.gain - MIN_AUTO_GAIN).abs() < 0.05);
+
+        let mut quiet_gain = AutoGain::default();
+        for _ in 0..1000 {
+            let mut quiet = vec![0.001; FFT_SIZE];
+            assert!(quiet_gain.apply(&mut quiet, frame_duration));
+        }
+        assert!(quiet_gain.gain <= MAX_AUTO_GAIN + 1e-6);
+        assert!((quiet_gain.gain - MAX_AUTO_GAIN).abs() < 0.5);
+
+        for _ in 0..200 {
+            let mut silence = vec![0.0; FFT_SIZE];
+            assert!(!quiet_gain.apply(&mut silence, frame_duration));
+        }
+        assert!((quiet_gain.gain - 1.0).abs() < 0.05);
+    }
+
+    #[test]
+    fn take_f32_decodes_little_endian_samples() {
+        let expected = [0.0_f32, 1.25_f32, -0.75_f32];
+        let mut bytes: VecDeque<u8> = expected
+            .iter()
+            .flat_map(|sample| sample.to_le_bytes())
+            .collect();
+
+        for value in expected {
+            assert_eq!(take_f32(&mut bytes), value);
+        }
+        assert!(bytes.is_empty());
+    }
+
+    #[tokio::test]
+    async fn send_frequencies_streams_json_bands_over_websocket() {
+        use futures_util::StreamExt;
+
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let (tx, rx) = watch::channel(vec![0.0; BANDS]);
+
+        let server = tokio::spawn(async move {
+            let (stream, _) = listener.accept().await.unwrap();
+            let _ = send_frequencies(stream, rx).await;
+        });
+
+        let (mut client, _) = tokio_tungstenite::connect_async(format!("ws://{addr}"))
+            .await
+            .unwrap();
+
+        let expected: Vec<f32> = (0..BANDS).map(|i| i as f32 / BANDS as f32).collect();
+        tx.send_replace(expected.clone());
+
+        let message = client.next().await.unwrap().unwrap();
+        let received: Vec<f32> = serde_json::from_str(message.to_text().unwrap()).unwrap();
+        assert_eq!(received, expected);
+
+        drop(tx);
+        server.abort();
+    }
+
+    fn stereo_bytes_from_mono(samples: &[f32]) -> VecDeque<u8> {
+        samples
+            .iter()
+            .flat_map(|&sample| {
+                let bytes = sample.to_le_bytes();
+                [bytes[0], bytes[1], bytes[2], bytes[3], bytes[0], bytes[1], bytes[2], bytes[3]]
+            })
+            .collect()
+    }
+
+    #[test]
+    fn fft_processor_waits_for_full_window_then_advances_by_hop_size() {
+        let mut processor = FftProcessor::new();
+
+        let mut partial = stereo_bytes_from_mono(&vec![0.1; FFT_SIZE - 1]);
+        processor.push_stereo_bytes(&mut partial);
+        assert!(processor.next_bands().unwrap().is_none());
+
+        let mut last_sample = stereo_bytes_from_mono(&[0.1]);
+        processor.push_stereo_bytes(&mut last_sample);
+        let first_frame = processor.next_bands().unwrap();
+        assert_eq!(first_frame.as_ref().map(Vec::len), Some(BANDS));
+        assert!(processor.next_bands().unwrap().is_none());
+
+        let mut next_hop = stereo_bytes_from_mono(&vec![0.1; FFT_HOP_SIZE]);
+        processor.push_stereo_bytes(&mut next_hop);
+        let second_frame = processor.next_bands().unwrap();
+        assert_eq!(second_frame.as_ref().map(Vec::len), Some(BANDS));
+        assert!(processor.next_bands().unwrap().is_none());
+    }
+
+    #[test]
+    fn fft_processor_detects_sine_wave_and_mutes_silence() {
+        let mut processor = FftProcessor::new();
+        let sine: Vec<f32> = (0..FFT_SIZE)
+            .map(|i| 0.2 * (std::f32::consts::TAU * 1_000.0 * i as f32 / SAMPLE_RATE as f32).sin())
+            .collect();
+
+        let mut sine_bytes = stereo_bytes_from_mono(&sine);
+        processor.push_stereo_bytes(&mut sine_bytes);
+        let bands = processor.next_bands().unwrap().unwrap();
+        assert_eq!(bands.len(), BANDS);
+        assert!(bands.iter().copied().fold(0.0_f32, f32::max) > 0.1);
+
+        let mut silence_bytes = stereo_bytes_from_mono(&vec![0.0; FFT_SIZE]);
+        processor.push_stereo_bytes(&mut silence_bytes);
+        let _ = processor.next_bands().unwrap();
+        let silent_bands = processor.next_bands().unwrap().unwrap();
+        assert!(silent_bands.iter().all(|&value| value == 0.0));
+    }
+
+    #[tokio::test]
+    async fn serve_client_handles_invalid_handshake_and_closed_channel() {
+        // Caso 1: cliente TCP que cierra sin hacer handshake WebSocket
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let (_tx, rx) = watch::channel(vec![0.0; BANDS]);
+
+        let client = tokio::net::TcpStream::connect(addr).await.unwrap();
+        drop(client);
+        let (stream, _) = listener.accept().await.unwrap();
+        serve_client(stream, rx).await;
+
+        // Caso 2: cliente WebSocket válido cuyo canal de frecuencias se cierra
+        let (tx, rx) = watch::channel(vec![0.0; BANDS]);
+        let server = tokio::spawn(async move {
+            let (stream, _) = listener.accept().await.unwrap();
+            serve_client(stream, rx).await;
+        });
+
+        let (_ws, _) = tokio_tungstenite::connect_async(format!("ws://{addr}"))
+            .await
+            .unwrap();
+        drop(tx);
+        server.await.unwrap();
     }
 }

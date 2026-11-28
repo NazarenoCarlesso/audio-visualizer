@@ -4,6 +4,19 @@ export let bands = new Float32Array(FFT_BANDS);
 
 export const isTauri = "__TAURI_INTERNALS__" in window;
 
+export const isWebDemoMode = () =>
+  !isTauri && import.meta.env.VITE_WEB_DEMO === "true";
+
+export const setBands = (nextBands: Float32Array) => {
+  if (nextBands.length === bands.length) {
+    bands.set(nextBands);
+  }
+};
+
+export const clearBands = () => {
+  bands.fill(0);
+};
+
 const isLocalhost =
   window.location.hostname === "localhost" ||
   window.location.hostname === "127.0.0.1";
@@ -34,7 +47,7 @@ function connectWebSocket() {
   });
 }
 
-// Solo conectar al backend Rust local cuando corre en Tauri o en desarrollo local.
-if (isTauri || isLocalhost) {
+// Solo conectar al backend Rust local cuando corre en Tauri o en desarrollo local (sin modo demo web).
+if (!isWebDemoMode() && (isTauri || isLocalhost)) {
   connectWebSocket();
 }
