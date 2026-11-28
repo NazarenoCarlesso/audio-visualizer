@@ -9,6 +9,10 @@
       "label": "Bachata"
     },
     {
+      "id": "white",
+      "label": "White"
+    },
+    {
       "id": "combustion",
       "label": "Combustion"
     }
@@ -21,6 +25,14 @@
     {
       "id": "guitar",
       "label": "Guitar"
+    },
+    {
+      "id": "jazz",
+      "label": "Jazz"
+    },
+    {
+      "id": "eurobeat",
+      "label": "Eurobeat"
     }
   ],
   "background": [

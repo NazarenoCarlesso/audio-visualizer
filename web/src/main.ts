@@ -33,6 +33,28 @@ if (webDemo) {
   document.body.appendChild(createPlayerPanel());
 }
 
+window.addEventListener("keydown", (event) => {
+  if (event.key === "F11") {
+    event.preventDefault();
+    if (document.fullscreenElement) {
+      void document.exitFullscreen?.();
+    } else {
+      void document.documentElement.requestFullscreen?.();
+    }
+    return;
+  }
+
+  if (
+    (event.ctrlKey || event.metaKey) &&
+    !event.shiftKey &&
+    !event.altKey &&
+    event.key.toLowerCase() === "i"
+  ) {
+    event.preventDefault();
+    document.body.classList.toggle("ui-hidden");
+  }
+});
+
 const clock = new THREE.Clock();
 
 let animatedRotationY = 0;

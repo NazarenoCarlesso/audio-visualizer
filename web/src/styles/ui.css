@@ -31,6 +31,15 @@ body > canvas {
   mix-blend-mode: screen;
 }
 
+body > :not(canvas) {
+  transition: opacity 0.2s ease;
+}
+
+body.ui-hidden > :not(canvas) {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* ================================
    Panel de ajustes — Estilo Luna
    ================================ */

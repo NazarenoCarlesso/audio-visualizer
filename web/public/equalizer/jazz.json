@@ -1,0 +1,23 @@
+{
+    "floorHz": 35,
+    "ceilingHz": 14000,
+    "crossovers": {
+        "subBass": 65,
+        "bass": 160,
+        "lowMids": 300,
+        "mids": 600,
+        "upperMids": 1300,
+        "presence": 2800,
+        "brilliance": 6000
+    },
+    "equalizer": {
+        "subBass": 1.05,
+        "bass": 1.25,
+        "lowMids": 1.15,
+        "mids": 1.1,
+        "upperMids": 1.15,
+        "presence": 1.05,
+        "brilliance": 1.2,
+        "air": 1.25
+    }
+}
