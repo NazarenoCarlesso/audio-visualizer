@@ -40,7 +40,9 @@ describe("main.ts (smoke test)", () => {
     expect(document.body.contains(canvasMock)).toBe(true);
     expect(document.querySelector(".eq-chart-panel")).not.toBeNull();
     expect(document.querySelector(".settings-panel")).not.toBeNull();
-    expect(document.querySelector(".presets-panel")).not.toBeNull();
+    await vi.waitFor(() => {
+      expect(document.querySelector(".presets-panel")).not.toBeNull();
+    });
     expect(renderMock).toHaveBeenCalledTimes(1);
   });
 });

@@ -4,10 +4,29 @@ const loadSpherePresetMock = vi.fn().mockResolvedValue(undefined);
 const loadEqualizerPresetMock = vi.fn().mockResolvedValue(undefined);
 const syncGuiAndSceneFromConfigMock = vi.fn();
 
-vi.mock("../../src/config", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../src/config")>();
+vi.mock("../../src/presets", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../src/presets")>();
   return {
     ...actual,
+    SPHERE_PRESETS: [
+      { id: "default", label: "Default" },
+      { id: "bachata", label: "Bachata" },
+    ],
+    EQUALIZER_PRESETS: [
+      { id: "default", label: "Default" },
+      { id: "guitar", label: "Guitar" },
+    ],
+    BACKGROUND_PRESETS: [
+      { id: "default", label: "Default", file: "/backgrounds/default.jpg" },
+      { id: "melancholic", label: "Melancholic", file: "/backgrounds/melancholic.jpg" },
+    ],
+    applyBackgroundPreset: (id = "default") => {
+      const files: Record<string, string> = {
+        default: "/backgrounds/default.jpg",
+        melancholic: "/backgrounds/melancholic.jpg",
+      };
+      document.body.style.backgroundImage = `url("${files[id] ?? files.default}")`;
+    },
     loadSpherePreset: (...args: Parameters<typeof actual.loadSpherePreset>) =>
       loadSpherePresetMock(...args),
     loadEqualizerPreset: (...args: Parameters<typeof actual.loadEqualizerPreset>) =>

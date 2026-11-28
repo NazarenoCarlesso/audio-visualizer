@@ -1,0 +1,48 @@
+{
+  "sphere": [
+    {
+      "id": "default",
+      "label": "Default"
+    },
+    {
+      "id": "bachata",
+      "label": "Bachata"
+    },
+    {
+      "id": "combustion",
+      "label": "Combustion"
+    }
+  ],
+  "equalizer": [
+    {
+      "id": "default",
+      "label": "Default"
+    },
+    {
+      "id": "guitar",
+      "label": "Guitar"
+    }
+  ],
+  "background": [
+    {
+      "id": "default",
+      "label": "Default",
+      "file": "/backgrounds/default.jpg"
+    },
+    {
+      "id": "melancholic",
+      "label": "Melancholic",
+      "file": "/backgrounds/melancholic.jpg"
+    },
+    {
+      "id": "noir",
+      "label": "Noir",
+      "file": "/backgrounds/noir.jpg"
+    },
+    {
+      "id": "akina",
+      "label": "Akina",
+      "file": "/backgrounds/akina.jpg"
+    }
+  ]
+}

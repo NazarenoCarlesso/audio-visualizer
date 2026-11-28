@@ -30,6 +30,7 @@ vi.mock("../../src/sphere", () => ({
 }));
 
 import { FREQUENCY } from "../../src/config";
+import { EQUALIZER_PRESETS, SPHERE_PRESETS } from "../../src/presets";
 import { chartPanel } from "../../src/equalizerChart";
 import "../../src/gui";
 import { createPresetsPanel } from "../../src/presetsPanel";
@@ -53,6 +54,18 @@ const findSliderByLabel = (labelPrefix: string): HTMLInputElement => {
 describe("Sincronización del ecualizador entre paneles y presets", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    SPHERE_PRESETS.splice(
+      0,
+      SPHERE_PRESETS.length,
+      { id: "default", label: "Default" },
+      { id: "bachata", label: "Bachata" },
+    );
+    EQUALIZER_PRESETS.splice(
+      0,
+      EQUALIZER_PRESETS.length,
+      { id: "default", label: "Default" },
+      { id: "guitar", label: "Guitar" },
+    );
     if (!document.body.contains(chartPanel)) {
       document.body.appendChild(chartPanel);
     }

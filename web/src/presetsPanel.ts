@@ -8,7 +8,7 @@ import {
   loadSpherePreset,
   SPHERE_PRESETS,
   SpherePresetId,
-} from "./config";
+} from "./presets";
 import { syncGuiAndSceneFromConfig } from "./gui";
 import { setOnEqualizerReset } from "./equalizerChart";
 import { PresetSelection, savePresets } from "./storage";

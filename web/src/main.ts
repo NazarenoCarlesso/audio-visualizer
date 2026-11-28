@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import "./styles/ui.css";
-import { VISUAL, applyBackgroundPreset, loadConfig } from "./config";
+import { VISUAL } from "./config";
+import { applyBackgroundPreset, loadConfig, loadPresetsCatalog } from "./presets";
 import { audioUniforms, sphere } from "./sphere";
 import { composer, renderer } from "./scene";
 import { chartPanel, drawEqSpectrumChart } from "./equalizerChart";
@@ -12,15 +13,20 @@ import { loadSavedPresets } from "./storage";
 import { isWebDemoMode } from "./websocket";
 import { updateWebAudioBands } from "./webAudio";
 
-const savedPresets = loadSavedPresets();
-applyBackgroundPreset(savedPresets.background);
-loadConfig(savedPresets.sphere, savedPresets.equalizer).then(syncGuiAndSceneFromConfig);
+const initPresets = async () => {
+  await loadPresetsCatalog();
+  const savedPresets = loadSavedPresets();
+  applyBackgroundPreset(savedPresets.background);
+  document.body.appendChild(createPresetsPanel(savedPresets));
+  await loadConfig(savedPresets.sphere, savedPresets.equalizer);
+  syncGuiAndSceneFromConfig();
+};
 
 document.body.appendChild(renderer.domElement);
 
 document.body.appendChild(chartPanel);
 
-document.body.appendChild(createPresetsPanel(savedPresets));
+void initPresets();
 
 const webDemo = isWebDemoMode();
 if (webDemo) {

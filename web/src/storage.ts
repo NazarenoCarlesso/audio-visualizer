@@ -5,7 +5,7 @@ import {
   EqualizerPresetId,
   SPHERE_PRESETS,
   SpherePresetId,
-} from "./config";
+} from "./presets";
 
 const STORAGE_KEY = "audio-visualizer:presets";
 
