@@ -1,4 +1,4 @@
-web/src/classicnoise3D.glsl contains the classic 3D noise implementation
+web/src/shaders/classicnoise3D.glsl contains the classic 3D noise implementation
 "cnoise" from webgl-noise:
 https://github.com/ashima/webgl-noise/blob/master/src/classicnoise3D.glsl
 
