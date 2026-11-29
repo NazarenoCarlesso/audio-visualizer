@@ -1092,3 +1092,23 @@ body.ui-hidden > :not(canvas) {
   width: 86px;
   transform: rotate(-90deg);
 }
+
+
+.dev-badge {
+  position: fixed;
+  right: 12px;
+  bottom: 10px;
+  z-index: 30;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(9, 13, 24, 0.55);
+  color: rgba(255, 255, 255, 0.55);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+  user-select: none;
+  backdrop-filter: blur(6px);
+  transition: opacity 0.2s ease;
+}
