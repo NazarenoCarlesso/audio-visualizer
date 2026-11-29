@@ -61,10 +61,16 @@ const mergeWithUserPresets = <T extends PresetItem>(builtIn: T[], userItems: T[]
   return [...builtIn, ...customOnly];
 };
 
+const resolvePublicPath = (path: string): string => {
+  if (!path.startsWith("/")) return path;
+  const base = import.meta.env.BASE_URL || "/";
+  return `${base.endsWith("/") ? base : `${base}/`}${path.slice(1)}`;
+};
+
 export async function loadPresetsCatalog(): Promise<void> {
   try {
     const [res, userPresets] = await Promise.all([
-      fetch("/presets.json"),
+      fetch(resolvePublicPath("/presets.json")),
       loadUserPresets(),
     ]);
 
@@ -194,7 +200,7 @@ export function applyBackgroundPreset(backgroundPreset: BackgroundPresetId = "de
   const preset =
     BACKGROUND_PRESETS.find((item) => item.id === backgroundPreset) ??
     BACKGROUND_PRESETS[0];
-  document.body.style.backgroundImage = `url("${preset.file}")`;
+  document.body.style.backgroundImage = `url("${resolvePublicPath(preset.file)}")`;
 }
 
 export async function loadSpherePreset(spherePreset: SpherePresetId = "default") {
@@ -205,7 +211,7 @@ export async function loadSpherePreset(spherePreset: SpherePresetId = "default")
   }
 
   try {
-    const sphereRes = await fetch(`/sphere/${spherePreset}.json`);
+    const sphereRes = await fetch(resolvePublicPath(`/sphere/${spherePreset}.json`));
     if (sphereRes.ok) {
       const sphereData = await sphereRes.json();
       Object.assign(VISUAL, sphereData);
@@ -240,7 +246,7 @@ export async function loadEqualizerPreset(
   }
 
   try {
-    const equalizerRes = await fetch(`/equalizer/${equalizerPreset}.json`);
+    const equalizerRes = await fetch(resolvePublicPath(`/equalizer/${equalizerPreset}.json`));
     if (equalizerRes.ok) {
       const eqData = (await equalizerRes.json()) as Record<string, unknown>;
       applyEqualizerData(eqData);
