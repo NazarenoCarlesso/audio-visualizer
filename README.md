@@ -1,3 +1,5 @@
+![Audio Visualizer Banner](docs/banner.png)
+
 # Visualizador de Audio 3D
 
 Aplicación de escritorio nativa para Windows y versión web desacoplada construida con **Rust, Tauri v2, TypeScript, Three.js y shaders GLSL**. Captura audio del sistema en tiempo real mediante **WASAPI loopback** (o Web Audio API en navegador), ejecuta análisis **FFT de 64 bandas** con ganancia automática y anima una esfera 3D reactiva con ecualizador visual y presets persistentes.
@@ -16,11 +18,11 @@ Aplicación de escritorio nativa para Windows y versión web desacoplada constru
 > - **Demo Web (GitHub Pages):** https://nazarenocarlesso.github.io/audio-visualizer/
 > - **Descargar para Windows (`.msi` / portable `.exe`):** [Último Release en GitHub](https://github.com/NazarenoCarlesso/audio-visualizer/releases/latest)
 
-<!--
-  Vista previa: agregá una captura o GIF en docs/preview.png (o docs/demo.gif)
-  y descomentá la línea siguiente:
-  ![Vista previa del Visualizador de Audio 3D](docs/preview.png)
--->
+## Vista previa
+
+| Panel completo (Ecualizador, presets y controles) | Paneles colapsados | Modo limpio (`Ctrl + I`) |
+| :---: | :---: | :---: |
+| ![Panel completo](screenshots/screenshot_1.png) | ![Paneles colapsados](screenshots/screenshot_2.png) | ![Modo limpio](screenshots/screenshot_3.png) |
 
 ---
 
