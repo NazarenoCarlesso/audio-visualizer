@@ -8,6 +8,7 @@ import {
   createPresetsPanel,
   drawEqSpectrumChart,
   mountAppLoader,
+  mountDevBadge,
   registerShortcuts,
   syncGuiAndSceneFromConfig,
 } from "./ui";
@@ -15,6 +16,7 @@ import { loadSavedPresets } from "./storage";
 import { createAudioSource } from "./audioSources";
 
 const appLoader = mountAppLoader();
+mountDevBadge();
 
 const initPresets = async () => {
   try {

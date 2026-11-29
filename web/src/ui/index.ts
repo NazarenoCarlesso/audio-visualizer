@@ -1,4 +1,5 @@
 export * from "./constants";
+export { mountDevBadge } from "./devBadge";
 export { chartPanel, drawEqSpectrumChart, refreshEqualizerOverlay, setOnEqualizerChange, setOnEqualizerReset } from "./equalizerChart";
 export { syncGuiAndSceneFromConfig } from "./gui";
 export { mountAppLoader } from "./loader";
