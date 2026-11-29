@@ -204,7 +204,11 @@ impl FftProcessor {
             *sample *= weight;
         }
         self.fft
-            .process_with_scratch(&mut self.processed_input, &mut self.spectrum, &mut self.scratch)
+            .process_with_scratch(
+                &mut self.processed_input,
+                &mut self.spectrum,
+                &mut self.scratch,
+            )
             .context("Error calculando FFT")?;
 
         Ok(Some(spectrum_to_bands(&self.spectrum)))
@@ -504,7 +508,9 @@ mod tests {
             .iter()
             .flat_map(|&sample| {
                 let bytes = sample.to_le_bytes();
-                [bytes[0], bytes[1], bytes[2], bytes[3], bytes[0], bytes[1], bytes[2], bytes[3]]
+                [
+                    bytes[0], bytes[1], bytes[2], bytes[3], bytes[0], bytes[1], bytes[2], bytes[3],
+                ]
             })
             .collect()
     }
