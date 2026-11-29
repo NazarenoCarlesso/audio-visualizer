@@ -29,7 +29,9 @@ pub fn sanitize_id(name: &str) -> String {
         if ch.is_ascii_alphanumeric() {
             slug.push(ch.to_ascii_lowercase());
             last_was_dash = false;
-        } else if (ch == '-' || ch == '_' || ch.is_whitespace()) && !last_was_dash && !slug.is_empty()
+        } else if (ch == '-' || ch == '_' || ch.is_whitespace())
+            && !last_was_dash
+            && !slug.is_empty()
         {
             slug.push('-');
             last_was_dash = true;
@@ -228,7 +230,10 @@ pub fn save_user_background_in(
     if label.is_empty() {
         return Err("El nombre del fondo no puede estar vacío".to_string());
     }
-    let ext = extension.trim().trim_start_matches('.').to_ascii_lowercase();
+    let ext = extension
+        .trim()
+        .trim_start_matches('.')
+        .to_ascii_lowercase();
     let mime = mime_for_extension(&ext)
         .ok_or_else(|| format!("Formato de imagen no soportado: {extension}"))?;
 
