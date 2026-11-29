@@ -1,12 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FREQUENCY, refreshFftBands, VISUAL } from "../../src/config";
 import {
+  applyBackgroundPreset,
   BACKGROUND_PRESETS,
+  createCustomBackgroundPreset,
+  createCustomEqualizerPreset,
+  createCustomSpherePreset,
   EQUALIZER_PRESETS,
   loadConfig,
   loadEqualizerPreset,
   loadPresetsCatalog,
   loadSpherePreset,
+  removeCustomPreset,
   SPHERE_PRESETS,
 } from "../../src/presets";
 
@@ -127,5 +132,48 @@ describe("presets.ts", () => {
     expect(fetchMock).toHaveBeenCalledWith("/equalizer/guitar.json");
     expect(VISUAL.sphereSize).toBe(4.2);
     expect(FREQUENCY.floorHz).toBe(40);
+  });
+
+  it("crea, aplica, sobrescribe y elimina presets personalizados de esfera, ecualizador y fondo", async () => {
+    vi.stubGlobal("indexedDB", undefined);
+    window.localStorage.clear();
+
+    VISUAL.sphereSize = 3.1;
+    const sphereItem = await createCustomSpherePreset("Mi Esfera");
+    expect(sphereItem).toEqual({ id: "mi-esfera", label: "Mi Esfera", isCustom: true });
+    expect(SPHERE_PRESETS.some((p) => p.id === "mi-esfera" && p.isCustom)).toBe(true);
+
+    // Sobrescribir preset custom existente y cargarlo desde memoria/storage
+    VISUAL.sphereSize = 1.0;
+    await loadSpherePreset("mi-esfera");
+    expect(VISUAL.sphereSize).toBe(3.1);
+
+    await createCustomSpherePreset("Mi Esfera");
+    await expect(createCustomSpherePreset("default")).rejects.toThrow(/preset base/i);
+
+    FREQUENCY.floorHz = 45;
+    const eqItem = await createCustomEqualizerPreset("Mi EQ");
+    expect(eqItem).toEqual({ id: "mi-eq", label: "Mi EQ", isCustom: true });
+    FREQUENCY.floorHz = 20;
+    await loadEqualizerPreset("mi-eq");
+    expect(FREQUENCY.floorHz).toBe(45);
+    await createCustomEqualizerPreset("Mi EQ");
+    await expect(createCustomEqualizerPreset("default")).rejects.toThrow(/preset base/i);
+
+    const file = new File(["img"], "cielo.png", { type: "image/png" });
+    const bgItem = await createCustomBackgroundPreset("Mi Fondo", file);
+    expect(bgItem.id).toBe("mi-fondo");
+    expect(bgItem.isCustom).toBe(true);
+    applyBackgroundPreset("mi-fondo");
+    expect(document.body.style.backgroundImage).toContain("data:image/png;base64,");
+    await createCustomBackgroundPreset("Mi Fondo", file);
+    await expect(createCustomBackgroundPreset("default", file)).rejects.toThrow(/preset base/i);
+
+    await removeCustomPreset("sphere", "mi-esfera");
+    await removeCustomPreset("equalizer", "mi-eq");
+    await removeCustomPreset("background", "mi-fondo");
+    expect(SPHERE_PRESETS.some((p) => p.id === "mi-esfera")).toBe(false);
+    expect(EQUALIZER_PRESETS.some((p) => p.id === "mi-eq")).toBe(false);
+    expect(BACKGROUND_PRESETS.some((p) => p.id === "mi-fondo")).toBe(false);
   });
 });

@@ -1,8 +1,9 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountDevBadge } from "../../../src/ui/devBadge";
 
 describe("mountDevBadge", () => {
   afterEach(() => {
+    vi.unstubAllEnvs();
     document.body.innerHTML = "";
   });
 
@@ -23,6 +24,7 @@ describe("mountDevBadge", () => {
   });
 
   it("does not render anything in prd or when undefined", () => {
+    vi.stubEnv("VITE_APP_ENV", "");
     expect(mountDevBadge("prd", "1.0.0")).toBeNull();
     expect(mountDevBadge(undefined, "1.0.0")).toBeNull();
     expect(document.querySelector(".dev-badge")).toBeNull();

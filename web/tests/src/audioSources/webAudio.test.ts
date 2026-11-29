@@ -2,12 +2,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FFT_BANDS, FFT_SIZE, SAMPLE_RATE } from "../../../src/config";
 import {
   isTabCaptureActive,
+  loadAudioFile,
   mapDbFrequencyDataToBands,
   resetWebAudioForTests,
+  setOutputVolume,
   startTabAudioCapture,
   stopTabAudioCapture,
   TARGET_RMS,
   WebAutoGain,
+  webAudioSource,
 } from "../../../src/audioSources/webAudioSource";
 
 const sampleRms = (samples: Float32Array, gain: number) => {
@@ -157,5 +160,70 @@ describe("webAudio.ts (equivalencia con Rust)", () => {
 
     stopTabAudioCapture();
     expect(stopAudio).toHaveBeenCalled();
+  });
+
+  it("webAudioSource monta/desmonta el panel y setOutputVolume ajusta límites", () => {
+    setOutputVolume(1.5);
+    setOutputVolume(-0.5);
+    expect(isTabCaptureActive()).toBe(false);
+
+    webAudioSource.start();
+    expect(document.querySelector(".player-panel")).not.toBeNull();
+
+    webAudioSource.update(0.016);
+    webAudioSource.stop();
+    expect(document.querySelector(".player-panel")).toBeNull();
+  });
+
+  it("loadAudioFile crea el grafo de audio, reproduce y revoca URLs previas", async () => {
+    const connect = vi.fn();
+    const gainNode = { gain: { value: 1 }, connect };
+    const analyserNode = {
+      fftSize: 0,
+      smoothingTimeConstant: 0,
+      frequencyBinCount: FFT_SIZE / 2,
+      getFloatTimeDomainData: vi.fn((arr: Float32Array) => arr.fill(0.1)),
+      getFloatFrequencyData: vi.fn((arr: Float32Array) => arr.fill(-20)),
+    };
+
+    vi.stubGlobal(
+      "AudioContext",
+      class {
+        state = "running";
+        destination = {};
+        resume = vi.fn().mockResolvedValue(undefined);
+        createAnalyser = () => analyserNode;
+        createMediaElementSource = vi.fn(() => ({ connect }));
+        createGain = vi.fn(() => gainNode);
+      },
+    );
+    const playSpy = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal(
+      "Audio",
+      class {
+        crossOrigin = "";
+        src = "";
+        paused = false;
+        play = playSpy;
+        pause = vi.fn();
+      },
+    );
+    const createUrlSpy = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:track-1");
+    const revokeUrlSpy = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+
+    const file1 = new File(["a"], "track1.mp3", { type: "audio/mpeg" });
+    const audio = await loadAudioFile(file1);
+    expect(audio.src).toBe("blob:track-1");
+    expect(playSpy).toHaveBeenCalledTimes(1);
+
+    setOutputVolume(0.5);
+    expect(gainNode.gain.value).toBe(0.5);
+
+    webAudioSource.update(0.02);
+    expect(analyserNode.getFloatFrequencyData).toHaveBeenCalled();
+
+    createUrlSpy.mockReturnValue("blob:track-2");
+    await loadAudioFile(new File(["b"], "track2.mp3", { type: "audio/mpeg" }));
+    expect(revokeUrlSpy).toHaveBeenCalledWith("blob:track-1");
   });
 });
