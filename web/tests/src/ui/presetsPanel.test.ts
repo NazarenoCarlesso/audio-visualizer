@@ -162,4 +162,50 @@ describe("presetsPanel.ts", () => {
     window.dispatchEvent(new CustomEvent("config-dirty", { detail: "equalizer" }));
     expect(eqUpdate.disabled).toBe(false);
   });
+
+  it("permite guardar un preset personalizado de ecualizador y eliminarlo", async () => {
+    vi.stubGlobal("indexedDB", undefined);
+    window.localStorage.clear();
+
+    const panel = createPresetsPanel({
+      sphere: "default",
+      equalizer: "default",
+      background: "default",
+    });
+    document.body.appendChild(panel);
+
+    const groups = panel.querySelectorAll(".presets-group");
+    const eqGroup = groups[1];
+    const saveAsBtn = Array.from(eqGroup.querySelectorAll<HTMLButtonElement>(".preset-action-btn"))
+      .find((b) => b.textContent === "Guardar")!;
+    saveAsBtn.click();
+
+    const miEqChip = Array.from(eqGroup.querySelectorAll<HTMLButtonElement>(".preset-chip"))
+      .find((b) => b.textContent === "Mi EQ")!;
+    miEqChip.click();
+
+    await vi.waitFor(() => {
+      const deleteBtn = Array.from(eqGroup.querySelectorAll<HTMLButtonElement>(".preset-action-btn"))
+        .find((b) => b.textContent === "Borrar")!;
+      expect(deleteBtn.disabled).toBe(false);
+    });
+
+    window.dispatchEvent(new CustomEvent("config-dirty", { detail: "equalizer" }));
+    const updateBtn = Array.from(eqGroup.querySelectorAll<HTMLButtonElement>(".preset-action-btn"))
+      .find((b) => b.textContent === "Actualizar")!;
+    expect(updateBtn.disabled).toBe(false);
+    updateBtn.click();
+
+    await vi.waitFor(() => {
+      expect(updateBtn.disabled).toBe(true);
+    });
+
+    const deleteBtn = Array.from(eqGroup.querySelectorAll<HTMLButtonElement>(".preset-action-btn"))
+      .find((b) => b.textContent === "Borrar")!;
+    deleteBtn.click();
+
+    await vi.waitFor(() => {
+      expect(deleteBtn.disabled).toBe(true);
+    });
+  });
 });
