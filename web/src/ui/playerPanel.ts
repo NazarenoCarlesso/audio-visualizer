@@ -211,12 +211,14 @@ export function createPlayerPanel(): HTMLElement {
       audio.onpause = syncPlayButton;
       audio.onended = syncPlayButton;
       if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined") {
+        const baseUrl = import.meta.env.BASE_URL || "/";
+        const assetBase = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
         navigator.mediaSession.metadata = new MediaMetadata({
           title: activeTrackName,
           artist: "Visualizador de audio 3D",
           artwork: [
-            { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
-            { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
+            { src: `${assetBase}icon-192.png`, sizes: "192x192", type: "image/png" },
+            { src: `${assetBase}icon-512.png`, sizes: "512x512", type: "image/png" },
           ],
         });
       }
