@@ -7,12 +7,14 @@ describe("mountDevBadge", () => {
     document.body.innerHTML = "";
   });
 
-  it("renders the dev badge with version when VITE_APP_ENV is dev", () => {
+  it("renders the dev badge with version and author when VITE_APP_ENV is dev", () => {
     const badge = mountDevBadge("dev", "1.2.3");
 
     expect(badge).not.toBeNull();
     expect(badge?.className).toBe("dev-badge");
-    expect(badge?.textContent).toBe("DEV · v1.2.3");
+    expect(badge?.textContent).toContain("DEV · v1.2.3");
+    expect(badge?.textContent).toContain("Nazareno Carlesso");
+    expect(badge?.querySelector(".dev-badge-code")).not.toBeNull();
     expect(document.body.contains(badge)).toBe(true);
   });
 
@@ -20,7 +22,7 @@ describe("mountDevBadge", () => {
     const badge = mountDevBadge("  DEV  ", "0.1.0");
 
     expect(badge).not.toBeNull();
-    expect(badge?.textContent).toBe("DEV · v0.1.0");
+    expect(badge?.textContent).toContain("DEV · v0.1.0");
   });
 
   it("does not render anything in prd or when undefined", () => {

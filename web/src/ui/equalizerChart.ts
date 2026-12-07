@@ -1,4 +1,5 @@
 import { MathUtils } from "three";
+import { onLocaleChange, t } from "../i18n";
 import {
   CrossoverKey,
   EQ_BAND_DEFINITIONS,
@@ -46,7 +47,29 @@ export const setOnEqualizerReset = (callback: () => void) => {
 
 const notifyChange = () => {
   refreshFftBands();
-  refreshEqualizerOverlay();
+  const applyEqualizerLocale = () => {
+  const dict = t();
+  chartTitleLong.textContent = dict.eq.titleLong;
+  chartTitleShort.textContent = dict.eq.titleShort;
+  subtitle.textContent = dict.eq.subtitle;
+  resetBtn.textContent = dict.eq.reset;
+  legend.innerHTML = `
+    <span><i class="eq-leg-line"></i>${dict.eq.legendGain}</span>
+    <span><i class="eq-leg-in"></i>${dict.eq.legendInput}</span>
+    <span><i class="eq-leg-out"></i>${dict.eq.legendOutput}</span>
+    <span><i class="eq-leg-div"></i>${dict.eq.legendBoundary}</span>
+  `;
+  for (const handle of bandHandles) {
+    const label = dict.bands[handle.key];
+    handle.cardName.textContent = label;
+    handle.btn.setAttribute("aria-label", label);
+  }
+};
+
+applyEqualizerLocale();
+onLocaleChange(applyEqualizerLocale);
+
+refreshEqualizerOverlay();
   onEqualizerChange?.();
   window.dispatchEvent(new CustomEvent("config-dirty", { detail: "equalizer" }));
 };
@@ -65,13 +88,16 @@ titleGroup.className = "eq-title-group";
 const chartHeader = document.createElement("button");
 chartHeader.type = "button";
 chartHeader.className = "eq-chart-header";
-chartHeader.innerHTML = `<span>Ecualizador y espectro</span>${CHEVRON_DOWN_SVG}`;
+const chartTitleLong = document.createElement("span");
+chartTitleLong.className = "ui-title-long";
+const chartTitleShort = document.createElement("span");
+chartTitleShort.className = "ui-title-short";
+chartHeader.append(chartTitleLong, chartTitleShort);
+chartHeader.insertAdjacentHTML("beforeend", CHEVRON_DOWN_SVG);
 chartHeader.setAttribute("aria-expanded", "false");
 
 const subtitle = document.createElement("span");
 subtitle.className = "eq-subtitle";
-subtitle.textContent =
-  "Arrastrá las líneas verticales para definir las bandas y los puntos para ajustar la ganancia.";
 
 titleGroup.append(chartHeader, subtitle);
 
@@ -81,7 +107,6 @@ actionsRow.className = "eq-actions";
 const resetBtn = document.createElement("button");
 resetBtn.type = "button";
 resetBtn.className = "eq-pill-btn";
-resetBtn.textContent = "Restablecer";
 resetBtn.addEventListener("click", () => {
   FREQUENCY.floorHz = 30;
   FREQUENCY.ceilingHz = 16_000;
@@ -109,12 +134,6 @@ eqBody.className = "eq-body";
 // Leyenda
 const legend = document.createElement("div");
 legend.className = "eq-legend";
-legend.innerHTML = `
-  <span><i class="eq-leg-line"></i>Ganancia por banda</span>
-  <span><i class="eq-leg-in"></i>Audio de entrada</span>
-  <span><i class="eq-leg-out"></i>Salida ecualizada</span>
-  <span><i class="eq-leg-div"></i>Límite de banda</span>
-`;
 
 // Fila del gráfico con ejes Y
 const plotRow = document.createElement("div");
@@ -189,6 +208,7 @@ chartHeader.addEventListener("click", () => {
 const bandHandles: Array<{
   key: EqualizerBandKey;
   btn: HTMLButtonElement;
+  cardName: HTMLSpanElement;
   cardGain: HTMLSpanElement;
   cardRange: HTMLSpanElement;
 }> = [];
@@ -197,7 +217,7 @@ for (const band of EQ_BAND_DEFINITIONS) {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "eq-gain-hit";
-  btn.setAttribute("aria-label", `Ganancia de ${band.label}`);
+  btn.setAttribute("aria-label", `${t().bands[band.key]}`);
   btn.innerHTML = `<span class="eq-gain-dot"></span>`;
 
   btn.addEventListener("pointerdown", (e) => {
@@ -219,7 +239,7 @@ for (const band of EQ_BAND_DEFINITIONS) {
   card.className = "eq-band-card";
   const cardName = document.createElement("span");
   cardName.className = "eq-band-name";
-  cardName.textContent = band.label;
+  cardName.textContent = t().bands[band.key];
   const cardGain = document.createElement("span");
   cardGain.className = "eq-band-gain";
   const cardRange = document.createElement("span");
@@ -227,7 +247,7 @@ for (const band of EQ_BAND_DEFINITIONS) {
   card.append(cardName, cardGain, cardRange);
   cardsGrid.appendChild(card);
 
-  bandHandles.push({ key: band.key, btn, cardGain, cardRange });
+  bandHandles.push({ key: band.key, btn, cardName, cardGain, cardRange });
 }
 
 // Divisores arrastrables (los 7 crossovers)
@@ -308,6 +328,28 @@ export const refreshEqualizerOverlay = () => {
     badge.textContent = formatHz(hz);
   });
 };
+
+const applyEqualizerLocale = () => {
+  const dict = t();
+  chartTitleLong.textContent = dict.eq.titleLong;
+  chartTitleShort.textContent = dict.eq.titleShort;
+  subtitle.textContent = dict.eq.subtitle;
+  resetBtn.textContent = dict.eq.reset;
+  legend.innerHTML = `
+    <span><i class="eq-leg-line"></i>${dict.eq.legendGain}</span>
+    <span><i class="eq-leg-in"></i>${dict.eq.legendInput}</span>
+    <span><i class="eq-leg-out"></i>${dict.eq.legendOutput}</span>
+    <span><i class="eq-leg-div"></i>${dict.eq.legendBoundary}</span>
+  `;
+  for (const handle of bandHandles) {
+    const label = dict.bands[handle.key];
+    handle.cardName.textContent = label;
+    handle.btn.setAttribute("aria-label", label);
+  }
+};
+
+applyEqualizerLocale();
+onLocaleChange(applyEqualizerLocale);
 
 refreshEqualizerOverlay();
 

@@ -21,6 +21,7 @@ import {
   CHEVRON_UP_SVG as CHEVRON_SVG,
   collapseOtherPanelsOnCompact,
 } from "./constants";
+import { getLocale, Locale, onLocaleChange, setLocale, t } from "../i18n";
 
 export function createPresetsPanel(initialSelection: PresetSelection): HTMLElement {
   const current: PresetSelection = { ...initialSelection };
@@ -32,7 +33,10 @@ export function createPresetsPanel(initialSelection: PresetSelection): HTMLEleme
   header.type = "button";
   header.className = "presets-panel-header";
   header.setAttribute("aria-expanded", "false");
-  header.innerHTML = `<span>Configuraciones</span>${CHEVRON_SVG}`;
+  const headerTitle = document.createElement("span");
+  headerTitle.textContent = t().presets.title;
+  header.append(headerTitle);
+  header.insertAdjacentHTML("beforeend", CHEVRON_SVG);
   header.addEventListener("click", () => {
     const isCollapsed = panel.classList.toggle("is-collapsed");
     header.setAttribute("aria-expanded", String(!isCollapsed));
@@ -44,9 +48,15 @@ export function createPresetsPanel(initialSelection: PresetSelection): HTMLEleme
   const body = document.createElement("div");
   body.className = "presets-panel-body";
 
+  const localeUpdaters: Array<() => void> = [
+    () => {
+      headerTitle.textContent = t().presets.title;
+    },
+  ];
+
   const createPresetGroup = <T extends string>(options: {
     kind: UserPresetKind;
-    title: string;
+    getTitle: () => string;
     presets: ReadonlyArray<PresetItem>;
     getActiveId: () => T;
     isDirty?: () => boolean;
@@ -60,7 +70,10 @@ export function createPresetsPanel(initialSelection: PresetSelection): HTMLEleme
 
     const groupTitle = document.createElement("span");
     groupTitle.className = "presets-group-title";
-    groupTitle.textContent = options.title;
+    groupTitle.textContent = options.getTitle();
+    localeUpdaters.push(() => {
+      groupTitle.textContent = options.getTitle();
+    });
 
     const optionsWrap = document.createElement("div");
     optionsWrap.className = "presets-options";
@@ -192,7 +205,7 @@ export function createPresetsPanel(initialSelection: PresetSelection): HTMLEleme
         } catch (error) {
           input.classList.add("is-invalid");
           errorText.textContent =
-            error instanceof Error ? error.message : "No se pudo guardar el preset.";
+            error instanceof Error ? error.message : t().presets.saveError;
           errorText.hidden = false;
           input.focus();
         }
@@ -208,7 +221,11 @@ export function createPresetsPanel(initialSelection: PresetSelection): HTMLEleme
       updateBtn = document.createElement("button");
       updateBtn.type = "button";
       updateBtn.className = "preset-action-btn";
-      updateBtn.textContent = "Actualizar";
+      updateBtn.textContent = t().presets.update;
+      const currentUpdateBtn = updateBtn;
+      localeUpdaters.push(() => {
+        currentUpdateBtn.textContent = t().presets.update;
+      });
       updateBtn.addEventListener("click", async () => {
         const active = getActivePreset();
         if (!active?.isCustom) return;
@@ -219,9 +236,12 @@ export function createPresetsPanel(initialSelection: PresetSelection): HTMLEleme
       const saveBtn = document.createElement("button");
       saveBtn.type = "button";
       saveBtn.className = "preset-action-btn";
-      saveBtn.textContent = "Guardar";
+      saveBtn.textContent = t().presets.save;
+      localeUpdaters.push(() => {
+        saveBtn.textContent = t().presets.save;
+      });
       saveBtn.addEventListener("click", () => {
-        openNameForm(saveBtn, "Nombre del preset...", "", (name) => options.onSave!(name));
+        openNameForm(saveBtn, t().presets.namePlaceholder, "", (name) => options.onSave!(name));
       });
 
       actionsWrap.append(updateBtn, saveBtn);
@@ -236,7 +256,10 @@ export function createPresetsPanel(initialSelection: PresetSelection): HTMLEleme
       const addBtn = document.createElement("button");
       addBtn.type = "button";
       addBtn.className = "preset-action-btn";
-      addBtn.textContent = "Agregar";
+      addBtn.textContent = t().presets.add;
+      localeUpdaters.push(() => {
+        addBtn.textContent = t().presets.add;
+      });
       addBtn.addEventListener("click", () => fileInput.click());
 
       fileInput.addEventListener("change", () => {
@@ -244,7 +267,7 @@ export function createPresetsPanel(initialSelection: PresetSelection): HTMLEleme
         fileInput.value = "";
         if (!file) return;
         const suggestedName = file.name.replace(/\.[^.]+$/, "").slice(0, 18);
-        openNameForm(addBtn, "Nombre del fondo...", suggestedName, (name) =>
+        openNameForm(addBtn, t().presets.bgNamePlaceholder, suggestedName, (name) =>
           options.onAddFile!(name, file),
         );
       });
@@ -255,7 +278,11 @@ export function createPresetsPanel(initialSelection: PresetSelection): HTMLEleme
     deleteBtn = document.createElement("button");
     deleteBtn.type = "button";
     deleteBtn.className = "preset-action-btn preset-action-danger";
-    deleteBtn.textContent = "Borrar";
+    deleteBtn.textContent = t().presets.delete;
+    const currentDeleteBtn = deleteBtn;
+    localeUpdaters.push(() => {
+      currentDeleteBtn.textContent = t().presets.delete;
+    });
     deleteBtn.addEventListener("click", async () => {
       const active = getActivePreset();
       if (!active?.isCustom) return;
@@ -275,7 +302,7 @@ export function createPresetsPanel(initialSelection: PresetSelection): HTMLEleme
 
   const sphereGroup = createPresetGroup<SpherePresetId>({
     kind: "sphere",
-    title: "Esfera",
+    getTitle: () => t().presets.sphere,
     presets: SPHERE_PRESETS,
     getActiveId: () => current.sphere,
     isDirty: () => sphereDirty,
@@ -302,7 +329,7 @@ export function createPresetsPanel(initialSelection: PresetSelection): HTMLEleme
 
   const equalizerGroup = createPresetGroup<EqualizerPresetId>({
     kind: "equalizer",
-    title: "Ecualizador",
+    getTitle: () => t().presets.equalizer,
     presets: EQUALIZER_PRESETS,
     getActiveId: () => current.equalizer,
     isDirty: () => equalizerDirty,
@@ -329,7 +356,7 @@ export function createPresetsPanel(initialSelection: PresetSelection): HTMLEleme
 
   const backgroundGroup = createPresetGroup<BackgroundPresetId>({
     kind: "background",
-    title: "Fondo",
+    getTitle: () => t().presets.background,
     presets: BACKGROUND_PRESETS,
     getActiveId: () => current.background,
     onSelect: async (id) => {
@@ -363,7 +390,52 @@ export function createPresetsPanel(initialSelection: PresetSelection): HTMLEleme
     equalizerGroup.updateActive();
   });
 
-  body.append(sphereGroup.group, equalizerGroup.group, backgroundGroup.group);
+  // Selector de idioma (ES / EN)
+  const languageGroup = document.createElement("div");
+  languageGroup.className = "presets-group";
+
+  const languageTitle = document.createElement("span");
+  languageTitle.className = "presets-group-title";
+  languageTitle.textContent = t().presets.language;
+
+  const languageOptions = document.createElement("div");
+  languageOptions.className = "presets-options";
+
+  const localeButtons = (
+    [
+      ["es", "Español"],
+      ["en", "English"],
+    ] as ReadonlyArray<readonly [Locale, string]>
+  ).map(([code, label]) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "preset-chip";
+    btn.textContent = label;
+    btn.dataset.locale = code;
+    btn.addEventListener("click", () => setLocale(code));
+    languageOptions.appendChild(btn);
+    return { code, btn };
+  });
+
+  const syncLocaleButtons = () => {
+    const activeLocale = getLocale();
+    languageTitle.textContent = t().presets.language;
+    for (const { code, btn } of localeButtons) {
+      btn.classList.toggle("is-active", code === activeLocale);
+      btn.setAttribute("aria-pressed", String(code === activeLocale));
+    }
+  };
+  syncLocaleButtons();
+  localeUpdaters.push(syncLocaleButtons);
+  languageGroup.append(languageTitle, languageOptions);
+
+  onLocaleChange(() => {
+    for (const update of localeUpdaters) {
+      update();
+    }
+  });
+
+  body.append(sphereGroup.group, equalizerGroup.group, backgroundGroup.group, languageGroup);
   panel.append(body, header);
   return panel;
 }

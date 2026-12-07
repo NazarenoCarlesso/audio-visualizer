@@ -1,4 +1,5 @@
 import { FREQUENCY, VISUAL } from "./config";
+import { t } from "./i18n";
 import {
   deleteUserPreset,
   getUserEqualizerPresetData,
@@ -126,7 +127,7 @@ const isBuiltInCollision = (presets: ReadonlyArray<PresetItem>, name: string): b
 
 export async function createCustomSpherePreset(name: string): Promise<PresetItem> {
   if (isBuiltInCollision(SPHERE_PRESETS, name)) {
-    throw new Error("Ese nombre pertenece a un preset base.");
+    throw new Error(t().presets.builtInCollision);
   }
   const saved = await saveUserDataPreset("sphere", name, { ...VISUAL });
   const item: PresetItem = { id: saved.id, label: saved.label, isCustom: true };
@@ -141,7 +142,7 @@ export async function createCustomSpherePreset(name: string): Promise<PresetItem
 
 export async function createCustomEqualizerPreset(name: string): Promise<PresetItem> {
   if (isBuiltInCollision(EQUALIZER_PRESETS, name)) {
-    throw new Error("Ese nombre pertenece a un preset base.");
+    throw new Error(t().presets.builtInCollision);
   }
   const saved = await saveUserDataPreset("equalizer", name, {
     floorHz: FREQUENCY.floorHz,
@@ -164,7 +165,7 @@ export async function createCustomBackgroundPreset(
   file: File,
 ): Promise<BackgroundPresetItem> {
   if (isBuiltInCollision(BACKGROUND_PRESETS, name)) {
-    throw new Error("Ese nombre pertenece a un preset base.");
+    throw new Error(t().presets.builtInCollision);
   }
   const saved = await saveUserBackgroundPreset(name, file);
   const item: BackgroundPresetItem = {

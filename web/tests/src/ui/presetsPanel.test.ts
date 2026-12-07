@@ -208,4 +208,26 @@ describe("presetsPanel.ts", () => {
       expect(deleteBtn.disabled).toBe(true);
     });
   });
+
+  it("permite cambiar el idioma en vivo entre Español e English desde el panel", () => {
+    const panel = createPresetsPanel({
+      sphere: "default",
+      equalizer: "default",
+      background: "default",
+    });
+    document.body.appendChild(panel);
+
+    const enBtn = panel.querySelector<HTMLButtonElement>('button[data-locale="en"]')!;
+    const esBtn = panel.querySelector<HTMLButtonElement>('button[data-locale="es"]')!;
+    expect(enBtn).not.toBeNull();
+    expect(esBtn).not.toBeNull();
+
+    enBtn.click();
+    expect(panel.querySelector(".presets-panel-header")?.textContent).toContain("Presets");
+    expect(enBtn.classList.contains("is-active")).toBe(true);
+
+    esBtn.click();
+    expect(panel.querySelector(".presets-panel-header")?.textContent).toContain("Configuraciones");
+    expect(esBtn.classList.contains("is-active")).toBe(true);
+  });
 });
