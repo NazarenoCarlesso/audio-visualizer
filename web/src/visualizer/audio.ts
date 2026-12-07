@@ -1,4 +1,4 @@
-import * as THREE from "three";
+import { MathUtils } from "three";
 import {
   VISUAL,
   FFT_BANDS,
@@ -16,7 +16,7 @@ export const processAudioFrame = (delta: number) => {
   let globalEnergy = 0;
 
   for (let band = 0; band < bands.length; band += 1) {
-    const rawLevel = THREE.MathUtils.clamp(bands[band], 0, 1);
+    const rawLevel = MathUtils.clamp(bands[band], 0, 1);
     const spectrumSpeed = rawLevel > smoothedSpectrumBands[band]
       ? VISUAL.attackSpeed
       : VISUAL.releaseSpeed;

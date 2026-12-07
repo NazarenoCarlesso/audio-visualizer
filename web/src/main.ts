@@ -1,4 +1,4 @@
-import * as THREE from "three";
+import { Clock, MathUtils } from "three";
 import "./styles/ui.css";
 import { VISUAL } from "./config";
 import { applyBackgroundPreset, loadConfig, loadPresetsCatalog } from "./presets";
@@ -42,14 +42,20 @@ audioSource.start();
 
 registerShortcuts();
 
-const clock = new THREE.Clock();
+const clock = new Clock();
 
 let animatedRotationY = 0;
+let rafId: number | null = null;
 
 const animate = () => {
-  requestAnimationFrame(animate);
+  if (document.hidden) {
+    rafId = null;
+    return;
+  }
 
-  const delta = clock.getDelta();
+  rafId = requestAnimationFrame(animate);
+
+  const delta = Math.min(clock.getDelta(), 0.1);
   audioUniforms.uTime.value += delta;
 
   audioSource.update(delta);
@@ -62,8 +68,15 @@ const animate = () => {
     VISUAL.sphereSize * (1 + globalAmplitude * VISUAL.globalScaleByAudio),
   );
   animatedRotationY += delta * VISUAL.rotationSpeed;
-  sphere.rotation.y = THREE.MathUtils.degToRad(VISUAL.rotationOffset) + animatedRotationY;
+  sphere.rotation.y = MathUtils.degToRad(VISUAL.rotationOffset) + animatedRotationY;
   composer.render();
 };
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && rafId === null) {
+    clock.getDelta();
+    animate();
+  }
+});
 
 animate();

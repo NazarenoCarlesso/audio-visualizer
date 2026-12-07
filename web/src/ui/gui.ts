@@ -1,4 +1,4 @@
-import * as THREE from "three";
+import { IcosahedronGeometry } from "three";
 import {
   CrossoverKey,
   EQ_BAND_DEFINITIONS,
@@ -12,7 +12,11 @@ import {
 import { bloomPass } from "../visualizer/scene";
 import { audioUniforms, sphere, sphereMaterial, updateSphereColors } from "../visualizer/sphere";
 import { refreshEqualizerOverlay, setOnEqualizerChange } from "./equalizerChart";
-import { CHEVRON_DOWN_SVG as CHEVRON_SVG } from "./constants";
+import {
+  CHEVRON_DOWN_SVG as CHEVRON_SVG,
+  collapseOtherPanelsOnCompact,
+  COMPACT_VIEWPORT_MAX_WIDTH,
+} from "./constants";
 
 interface SliderHandle {
   setMin: (min: number) => void;
@@ -30,11 +34,21 @@ const formatValue = (value: number, step: number) => {
 };
 
 const panel = document.createElement("aside");
-panel.className = "settings-panel";
+const startsCollapsed = window.innerWidth <= COMPACT_VIEWPORT_MAX_WIDTH;
+panel.className = startsCollapsed ? "settings-panel is-collapsed" : "settings-panel";
 
-const panelHeader = document.createElement("span");
+const panelHeader = document.createElement("button");
+panelHeader.type = "button";
 panelHeader.className = "settings-panel-header";
-panelHeader.textContent = "Ajustes del visualizador";
+panelHeader.setAttribute("aria-expanded", String(!startsCollapsed));
+panelHeader.innerHTML = `<span class="settings-panel-title">Ajustes del visualizador</span>${CHEVRON_SVG}`;
+panelHeader.addEventListener("click", () => {
+  const isCollapsed = panel.classList.toggle("is-collapsed");
+  panelHeader.setAttribute("aria-expanded", String(!isCollapsed));
+  if (!isCollapsed) {
+    collapseOtherPanelsOnCompact(panel);
+  }
+});
 
 const panelBody = document.createElement("div");
 panelBody.className = "settings-body";
@@ -146,7 +160,7 @@ const addSlider = <K extends string, T extends Record<K, number>>(
 // --- Esfera ---
 let currentDetail = VISUAL.detail;
 const rebuildSphereGeometry = (detail: number) => {
-  const nextGeometry = new THREE.IcosahedronGeometry(1, detail);
+  const nextGeometry = new IcosahedronGeometry(1, detail);
   updateSphereColors(nextGeometry);
   sphere.geometry.dispose();
   sphere.geometry = nextGeometry;

@@ -25,5 +25,19 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(readAppVersion()),
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("node_modules/three/examples") || id.includes("node_modules/three/addons")) {
+            return "three-postprocessing";
+          }
+          if (id.includes("node_modules/three")) {
+            return "three-core";
+          }
+        },
+      },
+    },
+  },
   plugins: [glsl()],
 });

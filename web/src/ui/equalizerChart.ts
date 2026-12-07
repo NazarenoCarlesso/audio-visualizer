@@ -1,4 +1,4 @@
-import * as THREE from "three";
+import { MathUtils } from "three";
 import {
   CrossoverKey,
   EQ_BAND_DEFINITIONS,
@@ -13,6 +13,7 @@ import {
 import {
   BAND_FILLS,
   CHEVRON_DOWN_SVG,
+  collapseOtherPanelsOnCompact,
   LOG_MIN,
   LOG_RANGE,
   MAX_HZ,
@@ -21,10 +22,10 @@ import {
 } from "./constants";
 
 const hzToPercent = (hz: number) =>
-  ((Math.log(THREE.MathUtils.clamp(hz, MIN_HZ, MAX_HZ)) - LOG_MIN) / LOG_RANGE) * 100;
+  ((Math.log(MathUtils.clamp(hz, MIN_HZ, MAX_HZ)) - LOG_MIN) / LOG_RANGE) * 100;
 
 const percentToHz = (pct: number) =>
-  Math.exp(LOG_MIN + THREE.MathUtils.clamp(pct, 0, 1) * LOG_RANGE);
+  Math.exp(LOG_MIN + MathUtils.clamp(pct, 0, 1) * LOG_RANGE);
 
 const formatHz = (hz: number) =>
   hz >= 1000
@@ -179,6 +180,7 @@ chartHeader.addEventListener("click", () => {
   const isCollapsed = chartPanel.classList.toggle("is-collapsed");
   chartHeader.setAttribute("aria-expanded", String(!isCollapsed));
   if (!isCollapsed) {
+    collapseOtherPanelsOnCompact(chartPanel);
     refreshEqualizerOverlay();
   }
 });
@@ -205,7 +207,7 @@ for (const band of EQ_BAND_DEFINITIONS) {
     if (!btn.hasPointerCapture(e.pointerId)) return;
     const rect = plotBox.getBoundingClientRect();
     let gain = 8 * (1 - (e.clientY - rect.top) / rect.height);
-    gain = THREE.MathUtils.clamp(gain, 0, 8);
+    gain = MathUtils.clamp(gain, 0, 8);
     if (Math.abs(gain - 1) < 0.12) gain = 1;
     FREQUENCY.equalizer[band.key] = Math.round(gain * 10) / 10;
     notifyChange();
@@ -269,7 +271,7 @@ crossoverKeys.forEach((key, index) => {
       index === crossoverKeys.length - 1
         ? FREQUENCY.ceilingHz
         : FREQUENCY.crossovers[crossoverKeys[index + 1]];
-    const clamped = THREE.MathUtils.clamp(
+    const clamped = MathUtils.clamp(
       Math.round(hz),
       prevHz + MIN_CROSSOVER_GAP_HZ,
       nextHz - MIN_CROSSOVER_GAP_HZ,
@@ -292,7 +294,7 @@ export const refreshEqualizerOverlay = () => {
     const rightPct = hzToPercent(range.maxHz);
     const midPct = (leftPct + rightPct) * 0.5;
     const gain = FREQUENCY.equalizer[range.key as EqualizerBandKey];
-    const bottomPct = (THREE.MathUtils.clamp(gain, 0, 8) / 8) * 100;
+    const bottomPct = (MathUtils.clamp(gain, 0, 8) / 8) * 100;
 
     handle.btn.style.left = `${midPct}%`;
     handle.btn.style.bottom = `${bottomPct}%`;
@@ -331,6 +333,9 @@ const drawRoundedBar = (
   ctx.fill();
 };
 
+let cachedOutGrad: CanvasGradient | null = null;
+let cachedOutGradHeight = 0;
+
 export const drawEqSpectrumChart = (spectrum: Float32Array) => {
   if (chartPanel.classList.contains("is-collapsed")) return;
   const ctx = chartCanvas.getContext("2d");
@@ -339,7 +344,7 @@ export const drawEqSpectrumChart = (spectrum: Float32Array) => {
   const w = chartCanvas.width;
   const h = chartCanvas.height;
   const xForHz = (hz: number) => (hzToPercent(hz) / 100) * w;
-  const yForGain = (gain: number) => (1 - THREE.MathUtils.clamp(gain, 0, 8) / 8) * h;
+  const yForGain = (gain: number) => (1 - MathUtils.clamp(gain, 0, 8) / 8) * h;
 
   ctx.clearRect(0, 0, w, h);
 
@@ -381,9 +386,13 @@ export const drawEqSpectrumChart = (spectrum: Float32Array) => {
   ctx.restore();
 
   // 4. Barras de audio de entrada + salida ecualizada
-  const outGrad = ctx.createLinearGradient(0, h, 0, 0);
-  outGrad.addColorStop(0, "rgba(110, 200, 235, 0.45)");
-  outGrad.addColorStop(1, "#cdf6ff");
+  if (!cachedOutGrad || cachedOutGradHeight !== h) {
+    cachedOutGrad = ctx.createLinearGradient(0, h, 0, 0);
+    cachedOutGrad.addColorStop(0, "rgba(110, 200, 235, 0.45)");
+    cachedOutGrad.addColorStop(1, "#cdf6ff");
+    cachedOutGradHeight = h;
+  }
+  const outGrad = cachedOutGrad;
 
   for (let band = 0; band < spectrum.length; band += 1) {
     const centerHz = FFT_BAND_CENTER_HZ[band];

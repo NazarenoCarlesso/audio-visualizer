@@ -103,18 +103,54 @@ body.ui-hidden > :not(canvas) {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  z-index: 3;
+  z-index: 6;
   overflow: hidden;
 }
 
+.settings-panel.is-collapsed {
+  width: fit-content;
+  gap: 0;
+}
+
+.settings-panel.is-collapsed .settings-body {
+  display: none;
+}
+
 .settings-panel-header {
-  display: block;
-  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  align-self: flex-end;
+  gap: 10px;
+  width: fit-content;
   margin-bottom: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--ui-text);
   font-family: var(--ui-font);
   font-size: 16px;
   font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.settings-panel-header:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.settings-panel.is-collapsed .settings-panel-header {
+  margin-bottom: 0;
+}
+
+.settings-panel-header svg {
+  flex-shrink: 0;
+  color: var(--ui-muted);
+  transition: transform 0.2s ease;
+}
+
+.settings-panel.is-collapsed .settings-panel-header svg {
+  transform: rotate(-90deg);
 }
 
 .settings-section-header svg {
@@ -330,8 +366,8 @@ body.ui-hidden > :not(canvas) {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  z-index: 2;
-  overflow-y: auto;
+  z-index: 6;
+  overflow: hidden;
 }
 
 .eq-chart-panel.is-collapsed {
@@ -403,6 +439,9 @@ body.ui-hidden > :not(canvas) {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
   animation: eqFadeIn 0.2s ease;
 }
 
@@ -700,7 +739,7 @@ body.ui-hidden > :not(canvas) {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  z-index: 3;
+  z-index: 6;
   overflow: hidden;
 }
 
@@ -915,7 +954,7 @@ body.ui-hidden > :not(canvas) {
   display: flex;
   align-items: center;
   gap: 14px;
-  z-index: 3;
+  z-index: 2;
 }
 
 .player-btn {
@@ -1111,4 +1150,268 @@ body.ui-hidden > :not(canvas) {
   user-select: none;
   backdrop-filter: blur(6px);
   transition: opacity 0.2s ease;
+}
+
+
+/* Scrollbar discreta en paneles con scroll */
+.eq-body {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(190, 235, 255, 0.2) transparent;
+}
+
+.eq-body::-webkit-scrollbar {
+  width: 4px;
+}
+
+.eq-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.eq-body::-webkit-scrollbar-button {
+  display: none;
+}
+
+.eq-body::-webkit-scrollbar-thumb {
+  background: rgba(190, 235, 255, 0.18);
+  border-radius: 999px;
+}
+
+.eq-body:hover::-webkit-scrollbar-thumb {
+  background: rgba(190, 235, 255, 0.35);
+}
+
+/* ================================
+   Responsive (Tablet y Móvil)
+   ================================ */
+@media (max-width: 1024px) {
+  /* Todos los paneles permanecen anclados en su esquina con padding constante */
+  .eq-chart-panel {
+    top: 12px;
+    left: 12px;
+    padding: 14px 18px;
+    max-height: calc(100vh - 96px);
+  }
+
+  .eq-chart-panel.is-collapsed {
+    z-index: 8;
+  }
+
+  /* Deja libre la píldora de Ajustes a la derecha en tablets (641-1024px) */
+  .eq-chart-panel:not(.is-collapsed) {
+    width: calc(100vw - 276px);
+    z-index: 7;
+  }
+
+  .settings-panel {
+    top: 12px;
+    right: 12px;
+    padding: 14px 18px;
+    max-height: calc(100vh - 96px);
+  }
+
+  .settings-panel.is-collapsed {
+    z-index: 8;
+  }
+
+  .settings-panel:not(.is-collapsed) {
+    width: min(340px, calc(100vw - 24px));
+    z-index: 7;
+  }
+
+  .presets-panel {
+    left: 12px;
+    bottom: 12px;
+    padding: 14px 18px;
+  }
+
+  .presets-panel.is-collapsed {
+    z-index: 8;
+  }
+
+  .presets-panel:not(.is-collapsed) {
+    width: min(360px, calc(100vw - 24px));
+    max-height: calc(100vh - 120px);
+    z-index: 7;
+  }
+
+  .eq-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .eq-divider-badge {
+    font-size: 9px;
+    padding: 2px 5px;
+  }
+
+  .player-panel {
+    bottom: 12px;
+    width: min(520px, calc(100vw - 24px));
+    padding: 10px 14px;
+    z-index: 5;
+  }
+}
+
+@media (max-width: 900px) {
+  body:has(.player-panel) .presets-panel {
+    bottom: 84px;
+  }
+
+  body:has(.player-panel) .eq-chart-panel:not(.is-collapsed),
+  body:has(.player-panel) .settings-panel:not(.is-collapsed),
+  body:has(.player-panel) .presets-panel:not(.is-collapsed) {
+    max-height: calc(100vh - 168px);
+  }
+}
+
+@media (max-width: 640px) {
+  .eq-chart-panel,
+  .settings-panel,
+  .presets-panel {
+    padding: 12px 14px;
+  }
+
+  .eq-chart-panel:not(.is-collapsed),
+  .settings-panel:not(.is-collapsed),
+  .presets-panel:not(.is-collapsed) {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    background: rgba(8, 22, 34, 0.86);
+    z-index: 10;
+  }
+
+  .eq-chart-header,
+  .settings-panel-header,
+  .presets-panel-header {
+    font-size: 13px;
+    gap: 6px;
+  }
+
+  .eq-top-row {
+    align-items: center;
+    gap: 8px;
+  }
+
+  .eq-subtitle {
+    display: none;
+  }
+
+  .eq-pill-btn {
+    min-height: 28px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .eq-body {
+    gap: 10px;
+    padding-right: 0;
+  }
+
+  .eq-legend {
+    gap: 6px 10px;
+    font-size: 10.5px;
+  }
+
+  .eq-plot-row {
+    margin-top: 16px;
+    gap: 4px;
+  }
+
+  .eq-plot-box,
+  .eq-y-axis {
+    height: 150px;
+  }
+
+  .eq-y-axis {
+    width: 22px;
+    font-size: 10px;
+  }
+
+  .eq-cards-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .eq-band-card {
+    padding: 6px 5px;
+    border-radius: 9px;
+  }
+
+  .eq-band-name {
+    font-size: 9.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .eq-band-gain {
+    font-size: 13px;
+  }
+
+  .eq-band-range {
+    font-size: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .eq-divider-badge {
+    font-size: 8px;
+    padding: 1px 4px;
+  }
+
+  .player-panel {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .player-play-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .player-volume-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .player-actions {
+    gap: 6px;
+  }
+
+  .player-actions .player-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+  }
+
+  .player-actions .player-btn span {
+    display: none;
+  }
+
+  .player-title {
+    font-size: 12px;
+  }
+
+  .player-progress-row {
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .player-progress {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .player-time {
+    font-size: 10px;
+    min-width: auto;
+    flex-shrink: 0;
+  }
+
+  .dev-badge {
+    right: 10px;
+    bottom: 4px;
+    font-size: 10px;
+    padding: 2px 6px;
+  }
 }
