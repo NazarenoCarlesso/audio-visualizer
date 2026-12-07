@@ -1,10 +1,12 @@
 ![Audio Visualizer Banner](docs/banner.png)
 
-# Visualizador de Audio 3D
+# 3D Audio Visualizer
 
-Aplicación de escritorio nativa para Windows y versión web desacoplada construida con **Rust, Tauri v2, TypeScript, Three.js y shaders GLSL**. Captura audio del sistema en tiempo real mediante **WASAPI loopback** (o Web Audio API en navegador), ejecuta análisis **FFT de 64 bandas** con ganancia automática y anima una esfera 3D reactiva con ecualizador visual y presets persistentes.
+Native Windows desktop application and decoupled standalone web app built with **Rust, Tauri v2, TypeScript, Three.js, and custom GLSL shaders**. Captures real-time system audio via **WASAPI loopback** (or Web Audio API in the browser), computes a **64-band FFT** with automatic gain control, and animates a reactive 3D sphere with a live visual equalizer, bilingual UI (EN/ES), responsive layout, and persistent user presets.
 
 [![CI](https://github.com/NazarenoCarlesso/audio-visualizer/actions/workflows/ci.yml/badge.svg)](https://github.com/NazarenoCarlesso/audio-visualizer/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/NazarenoCarlesso/audio-visualizer/actions/workflows/codeql.yml/badge.svg)](https://github.com/NazarenoCarlesso/audio-visualizer/actions/workflows/codeql.yml)
+[![Netlify Status](https://api.netlify.com/api/v1/badges/041e16e7-d045-4202-8308-8318aac64ec2/deploy-status)](https://app.netlify.com/projects/audio-visualizer-jet/deploys)
 [![Release](https://img.shields.io/github/v/release/NazarenoCarlesso/audio-visualizer?label=Release)](https://github.com/NazarenoCarlesso/audio-visualizer/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/NazarenoCarlesso/audio-visualizer?label=License)](./LICENSE)
 ![Rust](https://img.shields.io/badge/Rust-1.85%2B-000000?logo=rust&logoColor=white)
@@ -12,51 +14,53 @@ Aplicación de escritorio nativa para Windows y versión web desacoplada constru
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-WebGL%20%2B%20GLSL-000000?logo=threedotjs&logoColor=white)
 
-> **Accesos rápidos**
-> - **Demo Web (Vercel):** https://audio-visualizer-jet.vercel.app
-> - **Demo Web (Netlify):** https://audio-visualizer-jet.netlify.app/
-> - **Demo Web (GitHub Pages):** https://nazarenocarlesso.github.io/audio-visualizer/
-> - **Descargar para Windows (`.msi` / portable `.exe`):** [Último Release en GitHub](https://github.com/NazarenoCarlesso/audio-visualizer/releases/latest)
+> **Quick Links**
+> - **Live Web Demo (Vercel):** https://audio-visualizer-jet.vercel.app
+> - **Live Web Demo (Netlify):** https://audio-visualizer-jet.netlify.app/
+> - **Live Web Demo (GitHub Pages):** https://nazarenocarlesso.github.io/audio-visualizer/
+> - **Download for Windows (`.msi` / portable `.exe`):** [Latest GitHub Release](https://github.com/NazarenoCarlesso/audio-visualizer/releases/latest)
+> - **Language:** English · [Español](./README.es.md)
 
-## Vista previa
+## Preview
 
-| Panel completo (Ecualizador, presets y controles) | Paneles colapsados | Modo limpio (`Ctrl + I`) |
+| Full Controls (Equalizer, Presets & Settings) | Collapsed Panels | Clean Mode (`Ctrl + I`) |
 | :---: | :---: | :---: |
-| ![Panel completo](screenshots/screenshot_1.png) | ![Paneles colapsados](screenshots/screenshot_2.png) | ![Modo limpio](screenshots/screenshot_3.png) |
+| ![Full Controls](screenshots/screenshot_1.png) | ![Collapsed Panels](screenshots/screenshot_2.png) | ![Clean Mode](screenshots/screenshot_3.png) |
 
 ---
 
-## Características principales
+## Key Features
 
-- **Captura de audio del sistema sin micrófono ni drivers virtuales (Windows):** utiliza WASAPI loopback en un proceso nativo de Rust para leer directamente el dispositivo de salida predeterminado.
-- **Modo web independiente (Web Audio API):** el frontend funciona sin backend nativo en navegadores modernos, permitiendo reproducir archivos de audio locales o capturar el audio de una pestaña.
-- **Motor 3D con shaders GLSL propios:** deformación procedural de vértices combinando ruido 3D clásico (`classicnoise3D.glsl`), desplazamiento reactivo por sectores angulares (`sphereDisplacement.glsl`) y post-procesamiento *Unreal Bloom*.
-- **Ecualizador visual de 8 bandas en vivo:** ajuste en tiempo real de ganancia (0–8x), frecuencias piso/techo y 7 cruces editables en Hz con gráfico de espectro logarítmico en vivo. No altera el audio del sistema.
-- **Sistema de presets persistentes:** presets incluidos y personalizados de **esfera**, **ecualizador** y **fondos** (con soporte de imágenes de usuario), almacenados en disco mediante comandos Tauri en escritorio o en el navegador en modo web.
-- **Interfaz pensada para uso en vivo:** atajos de teclado para pantalla completa (`F11`) y modo limpio sin controles (`Ctrl+I`).
+- **Zero-microphone Windows system audio capture:** captures the default Windows output device directly through **WASAPI loopback** inside a native Rust process—no virtual audio cables or microphone required.
+- **Standalone browser mode (Web Audio API):** runs completely without the Rust backend in modern browsers, supporting local audio files and live browser tab audio capture.
+- **Custom 3D GLSL shader pipeline:** procedural vertex displacement combining 3D classic Perlin noise (`classicnoise3D.glsl`), angular sector reactivity (`sphereDisplacement.glsl`), and Three.js *Unreal Bloom* post-processing.
+- **Live 8-band visual equalizer:** interactive real-time adjustment of per-band gain (`0–8x`), floor/ceiling bounds, and 7 draggable crossover frequencies on a logarithmic spectrum canvas—purely visual without altering system audio.
+- **Live bilingual localization (EN / ES) & responsive design:** defaults to English with instant zero-reload switching between English and Spanish (persisted in `localStorage`), plus responsive collapsible panels and adaptive camera framing for desktop, tablet, and mobile.
+- **Persistent user presets:** built-in and custom presets for **sphere**, **equalizer**, and **custom background images**, stored safely on disk via Tauri IPC commands on desktop or via `IndexedDB`/`localStorage` in web mode.
+- **Live-viewing shortcuts:** fullscreen toggle (`F11`) and clean HUD-less overlay toggle (`Ctrl + I`).
 
 ---
 
-## Arquitectura y decisiones técnicas
+## Architecture & Technical Decisions
 
-El proyecto separa estrictamente la **adquisición y procesamiento DSP nativo** (Rust) del **motor de renderizado 3D y UI** (TypeScript + Three.js). Gracias a la abstracción de fuentes de audio (`audioSources/`) y almacenamiento (`storage/`), exactamente el mismo código frontend corre embebido en Tauri o desplegado como sitio estático.
+The project cleanly decouples **native audio capture & DSP** (Rust) from the **3D rendering engine and UI** (TypeScript + Three.js). Through unified abstractions for audio sources (`audioSources/`) and preset storage (`storage/`), the exact same frontend codebase runs embedded inside Tauri or deployed as a static web app.
 
 ```mermaid
 flowchart LR
-  subgraph Desktop["Modo Escritorio (Windows · Tauri v2)"]
-    WASAPI["WASAPI Loopback\n(48 kHz · Estéreo)"]:::rust --> AG["AutoGain\n(RMS 0.08 · Noise Gate)"]:::rust
-    AG --> FFT["RealFFT 2048\n(50% overlap · 64 bandas)"]:::rust
-    FFT --> WS["WebSocket local\nws://127.0.0.1:9001"]:::rust
+  subgraph Desktop["Desktop Mode (Windows · Tauri v2)"]
+    WASAPI["WASAPI Loopback\n(48 kHz · Stereo)"]:::rust --> AG["AutoGain\n(RMS 0.08 · Noise Gate)"]:::rust
+    AG --> FFT["RealFFT 2048\n(50% overlap · 64 bands)"]:::rust
+    FFT --> WS["Local WebSocket\nws://127.0.0.1:9001"]:::rust
   end
 
-  subgraph Web["Modo Web Standalone"]
-    WA["Web Audio API\n(Archivo local / Pestaña)"]:::web --> WFFT["AnalyserNode\n(64 bandas)"]:::web
+  subgraph Web["Standalone Web Mode"]
+    WA["Web Audio API\n(Local file / Tab capture)"]:::web --> WFFT["AnalyserNode\n(64 bands)"]:::web
   end
 
   subgraph Frontend["Frontend (TypeScript · Vite · Three.js)"]
-    SRC["AudioSource\n(wsAudioSource / webAudioSource)"]:::fe --> EQ["Ecualizador visual\n8 bandas + suavizado"]:::fe
-    EQ --> SHADER["Shaders GLSL\n(Ruido 3D + Deformación)"]:::gpu
-    EQ --> CHART["Gráfico de espectro\nlogarítmico (Canvas 2D)"]:::fe
+    SRC["AudioSource\n(wsAudioSource / webAudioSource)"]:::fe --> EQ["Visual Equalizer\n8 bands + smoothing"]:::fe
+    EQ --> SHADER["GLSL Shaders\n(3D Noise + Displacement)"]:::gpu
+    EQ --> CHART["Logarithmic Spectrum\nChart (Canvas 2D)"]:::fe
     SHADER --> BLOOM["Three.js WebGL\n+ Unreal Bloom"]:::gpu
   end
 
@@ -73,66 +77,68 @@ flowchart LR
   style Frontend fill:#12172a,stroke:#6366f1,stroke-width:1px,color:#c7d2fe
 ```
 
-### Decisiones de diseño clave
+### Key Engineering Decisions
 
-- **¿Por qué el audio de escritorio se procesa en Rust nativo y no en WASM?**  
-  Un módulo WASM en el navegador no tiene acceso directo a WASAPI ni al dispositivo de salida del sistema, y `cpal` no expone una API pública de WASAPI loopback. Por eso el backend usa `cpal` para consultar el dispositivo predeterminado y `wasapi` para capturarlo de forma nativa, enviando únicamente las 64 bandas ya procesadas por WebSocket local.
-- **Compromiso latencia vs. resolución frecuencial (50 % de solapamiento):**  
-  Una FFT de 2048 muestras a 48 kHz aporta ~23,4 Hz de resolución por bin. Deslizando la ventana cada 1024 muestras (*hop size* de 50 %), la tasa de actualización se duplica a ~46,9 análisis/s (~21,3 ms) sin sacrificar resolución en graves.
-- **Frontend desacoplado y multi-plataforma:**  
-  Mantener `web/` como aplicación Vite independiente permite desplegar el visualizador en Vercel, Netlify y GitHub Pages (mediante `VITE_BASE_PATH` y `VITE_WEB_DEMO`), mientras Tauri embebe el mismo bundle en el ejecutable de Windows.
-- **Huella liviana frente a Electron:**  
-  Tauri v2 reutiliza el motor WebView2 nativo de Windows en lugar de empaquetar Chromium completo, logrando un instalador `.msi` y un ejecutable portable de pocos megabytes con bajo consumo de memoria.
+- **Why native Rust instead of WASM for desktop audio?**  
+  Browser WASM sandboxes cannot access WASAPI or open the OS output device directly, and `cpal` does not expose a public WASAPI loopback API. The backend uses `cpal` to query the default output device and the `wasapi` crate for native loopback capture, streaming only the 64 normalized FFT bands over local WebSocket.
+- **Latency vs. frequency resolution trade-off (50% overlap):**  
+  A 2048-sample FFT at 48 kHz yields ~23.4 Hz bin resolution. Advancing the window by 1024 samples (50% hop overlap) doubles the update rate to ~46.9 analyses/s (~21.3 ms) without sacrificing low-end frequency resolution.
+- **Decoupled, optimized web frontend:**  
+  Keeping `web/` as an independent Vite app (with declarative `netlify.toml`, `web/vercel.json`, and GitHub Pages workflow) allows multi-host static deployment with a single runtime dependency (`three`), Three.js chunk code-splitting (`three-core` + `three-postprocessing`), automatic render-loop pause on hidden tabs (`visibilitychange`), and compressed Full HD backgrounds (~460 KB total).
+- **Lightweight footprint vs. Electron:**  
+  Tauri v2 leverages Windows' built-in WebView2 runtime instead of bundling Chromium, keeping both the `.msi` installer and portable `.exe` to just a few megabytes with low memory overhead.
 
 ---
 
-## Stack tecnológico
+## Tech Stack
 
-| Capa | Tecnologías |
+| Layer | Technologies |
 | --- | --- |
 | **Backend & DSP** | Rust (2021), `wasapi`, `cpal`, `realfft`, `tokio`, `tokio-tungstenite`, `serde_json` |
-| **Escritorio** | Tauri v2 (comandos IPC para presets en disco, bundle MSI y binario portable) |
-| **Frontend & 3D** | TypeScript 5.7, Vite 6, Three.js (WebGL + UnrealBloomPass), GLSL (`vite-plugin-glsl`), `lil-gui` |
+| **Desktop** | Tauri v2 (IPC commands for disk preset persistence, MSI installer & portable binary) |
+| **Frontend & 3D** | TypeScript 5.7, Vite 6, Three.js (WebGL + UnrealBloomPass), GLSL (`vite-plugin-glsl`), custom glassmorphic UI + EN/ES i18n |
 | **Testing** | Cargo test (Rust), Vitest 5 + `happy-dom` + `@vitest/coverage-v8` (TypeScript) |
-| **CI/CD & Deploys** | GitHub Actions (`CI`, `GitHub Pages`, `Release Windows`), Vercel, Netlify |
+| **Security & CI/CD** | GitHub Actions (`CI`, `CodeQL`, `GitHub Pages`, `Windows Release`), Vercel (`vercel.json`), Netlify (`netlify.toml`) |
 
 ---
 
-## Especificaciones DSP y rendimiento
+## DSP & Performance Specifications
 
-| Parámetro | Valor | Propósito |
+| Parameter | Value | Purpose |
 | --- | --- | --- |
-| Frecuencia de muestreo | `48 000 Hz` (estéreo mezclado a mono) | Estándar nativo WASAPI en Windows |
-| Ventana FFT / Salto | `2048` muestras / `1024` muestras (`50 %` overlap) | `~23,4 Hz/bin` y `~46,9 análisis/s` (`~21,3 ms`) |
-| Bandas transmitidas | `64` bandas normalizadas (JSON vía WebSocket) | Bajo overhead de serialización y transporte |
-| AutoGain objetivo | RMS `0.08` (rango `0.25x` – `32x`, constante `5 s`) | Nivel visual estable ante distinto volumen del sistema |
-| Noise gate (silencio) | RMS `< 0.0005` (reset suave `0.25 s`) | Evita amplificar ruido de fondo en silencio |
+| Sample rate | `48,000 Hz` (stereo downmixed to mono) | Native Windows WASAPI loopback rate |
+| FFT window / Hop size | `2048` samples / `1024` samples (`50%` overlap) | `~23.4 Hz/bin` resolution at `~46.9 analyses/s` (`~21.3 ms`) |
+| Streamed bands | `64` normalized bands (JSON over WebSocket) | Minimal serialization and IPC overhead |
+| AutoGain target | RMS `0.08` (`0.25x` – `32x` range, `5 s` time constant) | Consistent visual response across system volumes |
+| Silence noise gate | RMS `< 0.0005` (`0.25 s` smooth reset) | Prevents amplifying background noise during silence |
+| Web app bundle | `~58.5 kB` (`19.2 kB` gzip) + cacheable `three-core` | Fast initial load with immutable `/assets/*` caching |
 
 ---
 
-## Calidad, testing y CI/CD
+## Quality, Testing, Security & CI/CD
 
-El repositorio cuenta con **101 tests automatizados**, linters estrictos y rama `main` protegida mediante **GitHub Rulesets** (ningún Pull Request puede mergearse sin aprobar todos los checks):
+The repository enforces **105 automated tests**, **GitHub CodeQL** static security analysis, strict linters, and **GitHub Branch Rulesets** on `main`:
 
-- **Backend Rust (`16` tests):** pruebas unitarias de FFT, ventana deslizante, detección de seno y silencio, AutoGain (límites y reset), decodificación PCM little-endian, streaming WebSocket, sanitización de nombres, manejo de JSON corrupto y **prevención de *path traversal*** al eliminar presets.
-- **Frontend TypeScript (`85` tests en 19 suites):** cobertura medida con V8 de **93,8 % de líneas** (todos los módulos >82 %: **96,1 %** en `src/audioSources/`, **95,5 %** en `src/visualizer/`, **93,1 %** en `src/ui/` y **91,9 %** en `src/storage/`), cubriendo fuentes de audio, persistencia Tauri/Web, ecualizador, paneles, atajos y *smoke test* de arranque completo.
-- **Pipelines en `.github/workflows/`:**
-  - [ci.yml](.github/workflows/ci.yml): ejecuta en paralelo tests + `tsc --noEmit` + `vite build` en Ubuntu, y `cargo fmt --all -- --check` + `cargo clippy --all-targets -- -D warnings` + `cargo test` en Windows.
-  - [pages.yml](.github/workflows/pages.yml): compila y publica automáticamente la demo en GitHub Pages con `VITE_BASE_PATH` y `VITE_WEB_DEMO=true`.
-  - [release.yml](.github/workflows/release.yml): ante cada tag `v*`, compila el instalador `.msi` y el ejecutable portable (`audio-visualizer-portable.exe`) en Windows y crea un *Draft Release* listo para publicar.
+- **Rust Backend (`16` tests):** unit tests for FFT sliding window, sine detection and silence muting, AutoGain bounds/reset, little-endian PCM decoding, WebSocket streaming, preset ID sanitization, corrupt JSON recovery, and **path-traversal prevention** on preset deletion.
+- **TypeScript Frontend (`89` tests across 20 suites):** V8 measured coverage of **93.3% lines** (every module >85%: **100%** in `src/i18n/`, **96.1%** in `src/audioSources/`, **95.9%** in `src/visualizer/`, **92.8%** in `src/ui/`, and **91.9%** in `src/storage/`).
+- **Automated workflows in `.github/workflows/`:**
+  - [ci.yml](.github/workflows/ci.yml): runs Vitest + `tsc --noEmit` + `vite build` on Ubuntu, and `cargo fmt --all -- --check` + `cargo clippy --all-targets -- -D warnings` + `cargo test` on Windows.
+  - [codeql.yml](.github/workflows/codeql.yml): runs **GitHub CodeQL v4** security scanning for both `javascript-typescript` and `rust` on pushes, PRs, and weekly schedules.
+  - [pages.yml](.github/workflows/pages.yml): builds and deploys the standalone web demo to GitHub Pages with `VITE_BASE_PATH` and `VITE_WEB_DEMO=true`.
+  - [release.yml](.github/workflows/release.yml): triggered on `v*` tags to compile the Windows `.msi` installer and portable executable (`audio-visualizer-portable.exe`) into a Draft GitHub Release.
 
-### Comandos de verificación
+### Verification Commands
 
 ```powershell
-# Ejecutar toda la suite (Rust + Frontend)
+# Run full test suite (Rust + Frontend)
 npm test
 
-# Verificación completa de calidad en Rust
+# Full Rust quality checks
 cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
 cargo test
 
-# Tests, cobertura y build del frontend
+# Frontend tests, coverage report, and production build
 npm --prefix web run test
 npm --prefix web run test:coverage
 npm --prefix web run build
@@ -140,105 +146,111 @@ npm --prefix web run build
 
 ---
 
-## Descarga e instalación
+## Download & Installation
 
-### Para usuarios de Windows (sin compilar)
+### For Windows Users (No Build Required)
 
-Descargá la última versión desde **[GitHub Releases](https://github.com/NazarenoCarlesso/audio-visualizer/releases/latest)**:
+Download the latest release from **[GitHub Releases](https://github.com/NazarenoCarlesso/audio-visualizer/releases/latest)**:
 
-- **Instalador (`.msi`):** instala la aplicación en Windows con acceso directo en el menú inicio.
-- **Portable (`audio-visualizer-portable.exe`):** ejecutalo directamente sin instalación; los presets de usuario se guardan automáticamente en `%APPDATA%`.
+- **MSI Installer (`.msi`):** installs the desktop app in Windows with a Start Menu shortcut.
+- **Portable (`audio-visualizer-portable.exe`):** run directly with no installation; user presets are automatically stored under `%APPDATA%`.
 
-> **Nota sobre Windows SmartScreen:** Al ser un proyecto open-source sin certificado comercial de firma de código, Windows puede mostrar el aviso *"Windows protegió su PC / Editor desconocido"*. Podés ejecutarlo desde **Más información → Ejecutar de todas formas**. Todos los binarios son compilados de forma transparente en GitHub Actions directamente desde el código fuente público de este repositorio.
+> **Windows SmartScreen Note:** Because this is an open-source project without a paid commercial code-signing certificate, Windows may display *"Windows protected your PC / Unknown publisher"*. Click **More info → Run anyway** to launch. All binaries are built transparently in GitHub Actions directly from the public source code in this repository.
 
-### Para desarrolladores
+### For Developers
 
-**Requisitos:** Windows 10/11 (WebView2 incluido), Rust 1.85+ (`rustup`), Node.js 22 LTS y npm.
+**Requirements:** Windows 10/11 (WebView2 included), Rust 1.85+ (`rustup`), Node.js 22 LTS, and npm.
 
 ```powershell
-# 1. Instalar dependencias (raíz y frontend)
+# 1. Install dependencies (root + web)
 npm install
 npm --prefix web install
 
-# 2. Ejecutar app de escritorio nativa (Tauri + Vite + Rust)
+# 2. Run native desktop app (Tauri + Vite + Rust)
 npm run dev
 
-# 3. Compilar ejecutable e instaladores de producción
+# 3. Build production binary and Windows installers
 npm run build
-# Salida: target\release\audio-visualizer.exe y target\release\bundle\
+# Output: target\release\audio-visualizer.exe and target\release\bundle\
 
-# 4. Ejecutar solo el frontend web (desarrollo sin Rust)
+# 4. Run web frontend standalone (without Rust backend)
 cd web
 npm run dev
 ```
 
-### Variables de entorno (`web/`)
+### Environment Variables (`web/`)
 
-Podés configurarlas localmente en `web/.env.local` (ver [web/.env.example](web/.env.example)) o en tu proveedor de hosting:
+Configure locally in `web/.env.local` (see [web/.env.example](web/.env.example)) or in your hosting provider:
 
-| Variable | Valores | Efecto |
+| Variable | Values | Effect |
 | --- | --- | --- |
-| `VITE_WEB_DEMO` | `true` / vacío | Activa el reproductor web (archivos locales y captura de pestaña sin backend Rust). |
-| `VITE_APP_ENV` | `dev` / `prd` *(default)* | En `dev` muestra un badge discreto `DEV · vX.Y.Z` en la esquina inferior derecha. En `prd` o sin definir no renderiza nada en el DOM. |
-| `VITE_BASE_PATH` | `/` *(default)* o `/repo/` | Ajusta el `base` de Vite y las rutas de assets públicos (usado automáticamente por GitHub Pages). |
+| `VITE_WEB_DEMO` | `true` / unset | Enables the browser audio player (local files & tab capture without Rust backend). |
+| `VITE_APP_ENV` | `dev` / `prd` *(default)* | In `dev`, renders a subtle `DEV · vX.Y.Z` build watermark in the bottom-right corner. Renders nothing in `prd` or when unset. |
+| `VITE_BASE_PATH` | `/` *(default)* or `/repo/` | Configures Vite's `base` path and public asset URLs (used automatically by GitHub Pages). |
 
 ---
 
-## Controles en tiempo real y atajos
+## Real-Time Controls & Shortcuts
 
-| Sección / Atajo | Descripción |
+| Panel / Shortcut | Description |
 | --- | --- |
-| **Panel `lil-gui` (arriba derecha)** | Ajusta en vivo escena, tamaño/resolución de esfera, paleta de colores, deformación, ruido 3D, rotación (velocidad y offset en eje Y), piso y bloom sin recargar. |
-| **Ecualizador visual (8 bandas)** | Cada grupo controla uno de 8 sectores angulares iguales de la esfera. Permite editar piso, techo y 7 cruces en Hz (ordenados automáticamente); las frecuencias fuera de rango se atenúan. |
-| **Polos, costura y escala global** | `Influencia en polos` y `Concentración en polos` mezclan el nivel global RMS cerca de los polos; `Influencia en costura` y `Ancho costura` suavizan el cierre angular; `Escala global por audio` modula el tamaño base de la esfera. |
-| **Gráfico de espectro** | Eje horizontal logarítmico, curva de ganancia `0–8x` y barras de nivel `0–1` en tiempo real. |
-| **Panel de presets** | Selección, guardado y eliminación de presets propios de esfera, ecualizador y fondos de imagen. |
-| **`F11`** | Alterna pantalla completa. |
-| **`Ctrl + I`** *(o `Cmd + I`)* | Oculta o muestra toda la interfaz superpuesta para visualización limpia. |
+| **Visualizer Settings (top-right)** | Custom collapsible glassmorphic panel to live-tune sphere geometry, colors, audio deformation, 3D noise, Y-axis rotation, attack/release response, and bloom. |
+| **Equalizer & Spectrum (top-left)** | 8 frequency bands mapped to equal angular sectors of the sphere, with draggable crossover lines in Hz and live logarithmic spectrum (`0–8x` gain, `0–1` level). |
+| **Poles, Seam & Global Scale** | `Pole influence` and `Pole focus` blend global RMS near the poles; `Seam influence` and `Seam width` smooth the angular wrap seam; `Global audio scale` pulses overall sphere size. |
+| **Presets (bottom-left)** | Switch, save, update, and delete custom sphere, equalizer, and background image presets, plus live **English / Español** language switcher. |
+| **`F11`** | Toggle fullscreen mode. |
+| **`Ctrl + I`** *(or `Cmd + I`)* | Hide or show all UI overlays for distraction-free viewing. |
 
 ---
 
-## Estructura del proyecto
+## Project Structure
 
 ```text
 audio-visualizer/
 ├── .github/
 │   └── workflows/
-│       ├── ci.yml                  # Tests, formato, Clippy y build (Ubuntu + Windows)
-│       ├── pages.yml               # Deploy automático a GitHub Pages
-│       └── release.yml             # Compilación y Draft Release (.msi + portable .exe)
+│       ├── ci.yml                  # Tests, formatting, Clippy, and build (Ubuntu + Windows)
+│       ├── codeql.yml              # CodeQL v4 security scanning (TypeScript + Rust)
+│       ├── pages.yml               # Automated GitHub Pages deployment
+│       └── release.yml             # Automated Windows Draft Release (.msi + portable .exe)
+├── docs/
+│   └── banner.png                  # Repository & README banner (1280×640)
+├── screenshots/                    # Application preview screenshots
 ├── src/
-│   ├── main.rs                     # Captura WASAPI loopback, AutoGain, FFT y WebSocket
-│   └── user_presets.rs             # Comandos Tauri para persistencia segura de presets
+│   ├── main.rs                     # WASAPI loopback capture, AutoGain, FFT, and WebSocket server
+│   └── user_presets.rs             # Tauri IPC commands for safe disk preset persistence
 ├── web/
-│   ├── public/                     # Catálogo presets.json, fondos y presets JSON base
+│   ├── public/                     # presets.json catalog, optimized backgrounds, og-banner.jpg
 │   ├── src/
-│   │   ├── audioSources/           # Abstracción WebSocket (Tauri) vs Web Audio (Web)
-│   │   ├── shaders/                # classicnoise3D.glsl y sphereDisplacement.glsl
-│   │   ├── storage/                # Persistencia en Tauri IPC y navegador
-│   │   ├── styles/                 # Estilos de paneles, gráfico y dev badge
-│   │   ├── ui/                     # lil-gui, gráfico EQ, reproductor, presets, atajos, devBadge
-│   │   ├── visualizer/             # Escena Three.js, esfera, shaders y suavizado de audio
-│   │   ├── config.ts               # Configuración reactiva visual y de frecuencias
-│   │   ├── presets.ts              # Carga y fusión de presets integrados y de usuario
-│   │   └── main.ts                 # Punto de entrada y loop de renderizado
-│   ├── tests/                      # 19 suites Vitest (85 tests)
+│   │   ├── audioSources/           # WebSocket (Tauri) vs Web Audio API (Browser) abstraction
+│   │   ├── i18n/                   # Typed EN/ES dictionaries and reactive locale store
+│   │   ├── shaders/                # classicnoise3D.glsl and sphereDisplacement.glsl
+│   │   ├── storage/                # Tauri IPC and IndexedDB/localStorage repositories
+│   │   ├── styles/                 # Glassmorphic UI, responsive layouts, and dev watermark
+│   │   ├── ui/                     # Settings panel, EQ chart, player, presets, shortcuts
+│   │   ├── visualizer/             # Three.js scene, sphere mesh, shaders, and audio smoothing
+│   │   ├── config.ts               # Reactive visual and frequency configuration
+│   │   ├── presets.ts              # Built-in and custom preset catalog management
+│   │   └── main.ts                 # Entry point and visibility-aware render loop
+│   ├── tests/                      # 20 Vitest test suites (89 tests)
 │   ├── .env.example
 │   ├── THIRD_PARTY_NOTICES.txt
+│   ├── vercel.json                 # Declarative Vercel deployment config
 │   ├── vite.config.js
 │   └── vitest.config.ts
-├── capabilities/                   # Permisos Tauri v2
-├── icons/                          # Íconos multiplataforma
+├── capabilities/                   # Tauri v2 permissions
+├── icons/                          # Cross-platform app icons
 ├── Cargo.toml
 ├── LICENSE
+├── netlify.toml                    # Declarative Netlify deployment config
 ├── package.json
 └── tauri.conf.json
 ```
 
 ---
 
-## Licencia y reconocimientos
+## License & Credits
 
-Distribuido bajo la **[Licencia MIT](./LICENSE)**.
+Distributed under the **[MIT License](./LICENSE)**.
 
-El shader `web/src/shaders/classicnoise3D.glsl` utiliza la implementación de ruido 3D clásico (`cnoise`) de [ashima/webgl-noise](https://github.com/ashima/webgl-noise), bajo licencia MIT (ver [web/THIRD_PARTY_NOTICES.txt](web/THIRD_PARTY_NOTICES.txt)).
+`web/src/shaders/classicnoise3D.glsl` incorporates the classic 3D noise (`cnoise`) implementation from [ashima/webgl-noise](https://github.com/ashima/webgl-noise), licensed under the MIT License (see [web/THIRD_PARTY_NOTICES.txt](web/THIRD_PARTY_NOTICES.txt)).
