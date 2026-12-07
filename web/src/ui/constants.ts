@@ -38,3 +38,17 @@ export const VOLUME_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill=
 export const MUTE_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`;
 export const UPLOAD_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>`;
 export const TAB_AUDIO_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>`;
+
+export const COMPACT_VIEWPORT_MAX_WIDTH = 1024;
+
+export function collapseOtherPanelsOnCompact(activePanel: HTMLElement): void {
+  if (window.innerWidth > COMPACT_VIEWPORT_MAX_WIDTH) return;
+  const selectors = [".eq-chart-panel", ".settings-panel", ".presets-panel"];
+  for (const selector of selectors) {
+    const el = document.querySelector<HTMLElement>(selector);
+    if (el && el !== activePanel && !el.classList.contains("is-collapsed")) {
+      el.classList.add("is-collapsed");
+      el.querySelector<HTMLElement>("[aria-expanded]")?.setAttribute("aria-expanded", "false");
+    }
+  }
+}

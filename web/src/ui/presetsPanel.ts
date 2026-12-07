@@ -17,7 +17,10 @@ import {
 import { syncGuiAndSceneFromConfig } from "./gui";
 import { setOnEqualizerReset } from "./equalizerChart";
 import { PresetSelection, savePresets, UserPresetKind } from "../storage";
-import { CHEVRON_UP_SVG as CHEVRON_SVG } from "./constants";
+import {
+  CHEVRON_UP_SVG as CHEVRON_SVG,
+  collapseOtherPanelsOnCompact,
+} from "./constants";
 
 export function createPresetsPanel(initialSelection: PresetSelection): HTMLElement {
   const current: PresetSelection = { ...initialSelection };
@@ -28,9 +31,14 @@ export function createPresetsPanel(initialSelection: PresetSelection): HTMLEleme
   const header = document.createElement("button");
   header.type = "button";
   header.className = "presets-panel-header";
+  header.setAttribute("aria-expanded", "false");
   header.innerHTML = `<span>Configuraciones</span>${CHEVRON_SVG}`;
   header.addEventListener("click", () => {
-    panel.classList.toggle("is-collapsed");
+    const isCollapsed = panel.classList.toggle("is-collapsed");
+    header.setAttribute("aria-expanded", String(!isCollapsed));
+    if (!isCollapsed) {
+      collapseOtherPanelsOnCompact(panel);
+    }
   });
 
   const body = document.createElement("div");

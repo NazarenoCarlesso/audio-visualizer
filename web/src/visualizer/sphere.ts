@@ -1,4 +1,12 @@
-import * as THREE from "three";
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  IcosahedronGeometry,
+  Mesh,
+  MeshBasicMaterial,
+  NormalBlending,
+} from "three";
 import classicNoise3D from "../shaders/classicnoise3D.glsl?raw";
 import sphereDisplacement from "../shaders/sphereDisplacement.glsl?raw";
 import { VISUAL, EQ_BAND_DEFINITIONS } from "../config";
@@ -21,11 +29,11 @@ export const audioUniforms = {
   uSectorEdgeBlend: { value: VISUAL.sectorEdgeBlend },
 };
 
-export let sphereGeometry = new THREE.IcosahedronGeometry(1, VISUAL.detail);
+export let sphereGeometry = new IcosahedronGeometry(1, VISUAL.detail);
 
-const vertexColor = new THREE.Color();
+const vertexColor = new Color();
 
-export const updateSphereColors = (geometry: THREE.BufferGeometry) => {
+export const updateSphereColors = (geometry: BufferGeometry) => {
   const positions = geometry.getAttribute("position");
   const colors = new Float32Array(positions.count * 3);
   for (let vertex = 0; vertex < positions.count; vertex += 1) {
@@ -40,17 +48,17 @@ export const updateSphereColors = (geometry: THREE.BufferGeometry) => {
     );
     vertexColor.toArray(colors, vertex * 3);
   }
-  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  geometry.setAttribute("color", new BufferAttribute(colors, 3));
 };
 
 updateSphereColors(sphereGeometry);
 
-export const sphereMaterial = new THREE.MeshBasicMaterial({
+export const sphereMaterial = new MeshBasicMaterial({
   vertexColors: true,
   wireframe: true,
   transparent: true,
   opacity: VISUAL.wireOpacity,
-  blending: THREE.NormalBlending,
+  blending: NormalBlending,
   depthWrite: false,
 });
 
@@ -68,7 +76,7 @@ sphereMaterial.onBeforeCompile = (shader) => {
 
 sphereMaterial.customProgramCacheKey = () => "audio-classic-noise-eight-sectors-v3";
 
-export const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+export const sphere = new Mesh(sphereGeometry, sphereMaterial);
 
 sphere.scale.setScalar(VISUAL.sphereSize);
 
