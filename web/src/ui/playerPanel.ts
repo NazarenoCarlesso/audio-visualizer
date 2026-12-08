@@ -13,6 +13,7 @@ import {
   UPLOAD_SVG,
   VOLUME_SVG,
 } from "./constants";
+import { onLocaleChange, t } from "../i18n";
 
 const formatTime = (seconds: number) => {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -24,6 +25,7 @@ const formatTime = (seconds: number) => {
 export function createPlayerPanel(): HTMLElement {
   let activeAudio: HTMLAudioElement | null = null;
   let activeTrackName = "";
+  let titleMode: "empty" | "track" | "capturing" | "ended" | "error" = "empty";
 
   const panel = document.createElement("section");
   panel.className = "player-panel";
@@ -41,7 +43,7 @@ export function createPlayerPanel(): HTMLElement {
 
   const titleEl = document.createElement("span");
   titleEl.className = "player-title";
-  titleEl.textContent = "Cargá un audio o escuchá una pestaña";
+  titleEl.textContent = t().player.emptyTitle;
 
   const progressRow = document.createElement("div");
   progressRow.className = "player-progress-row";
@@ -77,14 +79,16 @@ export function createPlayerPanel(): HTMLElement {
   const uploadBtn = document.createElement("button");
   uploadBtn.type = "button";
   uploadBtn.className = "player-btn";
-  uploadBtn.innerHTML = `${UPLOAD_SVG}<span>Archivo</span>`;
-  uploadBtn.title = "Cargar archivo de audio";
+  const uploadLabel = document.createElement("span");
+  uploadBtn.insertAdjacentHTML("beforeend", UPLOAD_SVG);
+  uploadBtn.append(uploadLabel);
 
   const tabBtn = document.createElement("button");
   tabBtn.type = "button";
   tabBtn.className = "player-btn";
-  tabBtn.innerHTML = `${TAB_AUDIO_SVG}<span>Pestaña</span>`;
-  tabBtn.title = "Escuchar audio de una pestaña o del sistema";
+  const tabLabel = document.createElement("span");
+  tabBtn.insertAdjacentHTML("beforeend", TAB_AUDIO_SVG);
+  tabBtn.append(tabLabel);
 
   const syncPlayButton = () => {
     const fileMode = activeAudio !== null && !isTabCaptureActive();
@@ -101,7 +105,6 @@ export function createPlayerPanel(): HTMLElement {
   muteBtn.type = "button";
   muteBtn.className = "player-volume-btn";
   muteBtn.innerHTML = VOLUME_SVG;
-  muteBtn.title = "Silenciar / Activar sonido";
   muteBtn.disabled = true;
 
   const volumePopover = document.createElement("div");
@@ -115,7 +118,6 @@ export function createPlayerPanel(): HTMLElement {
   volumeInput.step = "0.01";
   volumeInput.value = "1";
   volumeInput.disabled = true;
-  volumeInput.setAttribute("aria-label", "Volumen de reproducción");
   volumeInput.style.setProperty("--percent", "100%");
 
   const syncFileControls = () => {
@@ -204,6 +206,7 @@ export function createPlayerPanel(): HTMLElement {
       const audio = await loadAudioFile(file);
       activeAudio = audio;
       activeTrackName = file.name.replace(/\.[^.]+$/, "");
+      titleMode = "track";
       titleEl.textContent = activeTrackName;
       audio.ontimeupdate = syncProgress;
       audio.onloadedmetadata = syncProgress;
@@ -215,7 +218,7 @@ export function createPlayerPanel(): HTMLElement {
         const assetBase = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
         navigator.mediaSession.metadata = new MediaMetadata({
           title: activeTrackName,
-          artist: "Visualizador de audio 3D",
+          artist: t().app.title,
           artwork: [
             { src: `${assetBase}icon-192.png`, sizes: "192x192", type: "image/png" },
             { src: `${assetBase}icon-512.png`, sizes: "512x512", type: "image/png" },
@@ -227,8 +230,9 @@ export function createPlayerPanel(): HTMLElement {
       syncFileControls();
       syncProgress();
     } catch (error) {
+      titleMode = "error";
       titleEl.textContent =
-        error instanceof Error ? error.message : "No se pudo reproducir el archivo";
+        error instanceof Error ? error.message : t().player.playError;
     }
   });
 
@@ -239,10 +243,12 @@ export function createPlayerPanel(): HTMLElement {
       syncPlayButton();
       syncFileControls();
       if (activeAudio) {
+        titleMode = "track";
         titleEl.textContent = activeTrackName;
         syncProgress();
       } else {
-        titleEl.textContent = "Cargá un audio o escuchá una pestaña";
+        titleMode = "empty";
+        titleEl.textContent = t().player.emptyTitle;
       }
       return;
     }
@@ -253,25 +259,48 @@ export function createPlayerPanel(): HTMLElement {
         syncPlayButton();
         syncFileControls();
         if (activeAudio) {
+          titleMode = "track";
           titleEl.textContent = activeTrackName;
           syncProgress();
         } else {
-          titleEl.textContent = "Captura finalizada";
+          titleMode = "ended";
+          titleEl.textContent = t().player.captureEnded;
         }
       });
       syncTabButton();
       syncPlayButton();
       syncFileControls();
-      titleEl.textContent = "Escuchando audio de pestaña";
+      titleMode = "capturing";
+      titleEl.textContent = t().player.capturingTab;
     } catch (error) {
       syncTabButton();
       syncPlayButton();
       syncFileControls();
       if (error instanceof Error && error.name !== "NotAllowedError") {
+        titleMode = "error";
         titleEl.textContent = error.message;
       }
     }
   });
+
+  const applyPlayerLocale = () => {
+    const dict = t().player;
+    uploadLabel.textContent = dict.file;
+    uploadBtn.title = dict.fileTooltip;
+    tabLabel.textContent = dict.tab;
+    tabBtn.title = dict.tabTooltip;
+    muteBtn.title = dict.muteTooltip;
+    volumeInput.setAttribute("aria-label", dict.volumeLabel);
+    if (titleMode === "empty") {
+      titleEl.textContent = dict.emptyTitle;
+    } else if (titleMode === "capturing") {
+      titleEl.textContent = dict.capturingTab;
+    } else if (titleMode === "ended") {
+      titleEl.textContent = dict.captureEnded;
+    }
+  };
+  applyPlayerLocale();
+  onLocaleChange(applyPlayerLocale);
 
   actionsWrap.append(uploadBtn, tabBtn, fileInput);
   panel.append(playBtn, trackWrap, volumeWrap, actionsWrap);

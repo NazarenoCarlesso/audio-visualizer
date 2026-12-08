@@ -1,4 +1,5 @@
 :root {
+  interpolate-size: allow-keywords;
   --ui-font: "Inter", system-ui, -apple-system, sans-serif;
   --ui-bg: rgba(8, 22, 34, 0.55);
   --ui-border: rgba(190, 235, 255, 0.22);
@@ -105,6 +106,10 @@ body.ui-hidden > :not(canvas) {
   gap: 12px;
   z-index: 6;
   overflow: hidden;
+  transition:
+    width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    gap 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease;
 }
 
 .settings-panel.is-collapsed {
@@ -113,7 +118,18 @@ body.ui-hidden > :not(canvas) {
 }
 
 .settings-panel.is-collapsed .settings-body {
-  display: none;
+  height: 0;
+  padding: 0;
+  margin: 0;
+  opacity: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease,
+    visibility 0.24s ease,
+    overflow-y 0s;
 }
 
 .settings-panel-header {
@@ -123,6 +139,7 @@ body.ui-hidden > :not(canvas) {
   align-self: flex-end;
   gap: 10px;
   width: fit-content;
+  white-space: nowrap;
   margin-bottom: 4px;
   padding: 0;
   border: 0;
@@ -133,9 +150,12 @@ body.ui-hidden > :not(canvas) {
   font-weight: 600;
   cursor: pointer;
   text-align: left;
+  transition: margin-bottom 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.settings-panel-header:focus:not(:focus-visible) {
+.settings-panel-header:focus:not(:focus-visible),
+.eq-chart-header:focus:not(:focus-visible),
+.presets-panel-header:focus:not(:focus-visible) {
   outline: none;
 }
 
@@ -167,9 +187,18 @@ body.ui-hidden > :not(canvas) {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  height: auto;
+  contain: inline-size;
   overflow-y: auto;
   padding-right: 12px;
   margin-right: -14px;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease,
+    visibility 0.24s ease,
+    overflow-y 0.24s step-end allow-discrete;
 }
 
 .settings-body::-webkit-scrollbar {
@@ -368,6 +397,10 @@ body.ui-hidden > :not(canvas) {
   gap: 16px;
   z-index: 6;
   overflow: hidden;
+  transition:
+    width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    gap 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease;
 }
 
 .eq-chart-panel.is-collapsed {
@@ -381,6 +414,11 @@ body.ui-hidden > :not(canvas) {
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
+  transition: gap 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.eq-chart-panel.is-collapsed .eq-top-row {
+  gap: 0;
 }
 
 .eq-title-group {
@@ -389,6 +427,11 @@ body.ui-hidden > :not(canvas) {
   gap: 6px;
   flex: 1;
   min-width: 0;
+  transition: gap 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.eq-chart-panel.is-collapsed .eq-title-group {
+  gap: 0;
 }
 
 .eq-chart-header {
@@ -397,6 +440,7 @@ body.ui-hidden > :not(canvas) {
   justify-content: flex-start;
   gap: 10px;
   width: fit-content;
+  white-space: nowrap;
   padding: 0;
   border: 0;
   background: transparent;
@@ -428,42 +472,69 @@ body.ui-hidden > :not(canvas) {
   font-size: 12px;
   line-height: 1.4;
   color: var(--ui-muted);
+  height: auto;
+  contain: inline-size;
+  opacity: 1;
+  overflow: hidden;
+  transition:
+    height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.16s ease;
 }
 
-.eq-chart-panel.is-collapsed .eq-subtitle,
+.eq-chart-panel.is-collapsed .eq-subtitle {
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .eq-chart-panel.is-collapsed .eq-actions {
-  display: none;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .eq-body {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  height: auto;
   min-height: 0;
+  contain: inline-size;
   overflow-y: auto;
   padding-right: 4px;
-  animation: eqFadeIn 0.2s ease;
-}
-
-@keyframes eqFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  opacity: 1;
+  visibility: visible;
+  transition:
+    height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease,
+    visibility 0.24s ease,
+    overflow-y 0.24s step-end allow-discrete;
 }
 
 .eq-chart-panel.is-collapsed .eq-body {
-  display: none;
+  height: 0;
+  padding: 0;
+  opacity: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease,
+    visibility 0.24s ease,
+    overflow-y 0s;
 }
 
 .eq-actions {
   display: flex;
   gap: 8px;
   flex-shrink: 0;
+  opacity: 1;
+  transition:
+    width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.16s ease;
 }
 
 .eq-pill-btn {
@@ -724,7 +795,7 @@ body.ui-hidden > :not(canvas) {
   position: fixed;
   left: 24px;
   bottom: 24px;
-  min-width: 240px;
+  width: 320px;
   max-width: 320px;
   max-height: calc(100vh - 48px);
   box-sizing: border-box;
@@ -741,10 +812,13 @@ body.ui-hidden > :not(canvas) {
   gap: 14px;
   z-index: 6;
   overflow: hidden;
+  transition:
+    width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    gap 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease;
 }
 
 .presets-panel.is-collapsed {
-  min-width: 0;
   width: fit-content;
   gap: 0;
 }
@@ -755,6 +829,7 @@ body.ui-hidden > :not(canvas) {
   justify-content: flex-start;
   gap: 10px;
   width: fit-content;
+  white-space: nowrap;
   padding: 0;
   border: 0;
   background: transparent;
@@ -779,14 +854,59 @@ body.ui-hidden > :not(canvas) {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  height: auto;
+  contain: inline-size;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--ui-divider);
   overflow-y: auto;
   min-height: 0;
+  opacity: 1;
+  visibility: visible;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(190, 235, 255, 0.2) transparent;
+  transition:
+    height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    padding-bottom 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease,
+    visibility 0.24s ease,
+    overflow-y 0.24s step-end allow-discrete;
+}
+
+.presets-panel-body::-webkit-scrollbar {
+  width: 4px;
+}
+
+.presets-panel-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.presets-panel-body::-webkit-scrollbar-button {
+  display: none;
+}
+
+.presets-panel-body::-webkit-scrollbar-thumb {
+  background: rgba(190, 235, 255, 0.18);
+  border-radius: 999px;
+}
+
+.presets-panel-body:hover::-webkit-scrollbar-thumb {
+  background: rgba(190, 235, 255, 0.35);
 }
 
 .presets-panel.is-collapsed .presets-panel-body {
-  display: none;
+  height: 0;
+  padding-bottom: 0;
+  border-bottom-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    padding-bottom 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease,
+    visibility 0.24s ease,
+    overflow-y 0s;
 }
 
 .presets-group {
@@ -1133,23 +1253,75 @@ body.ui-hidden > :not(canvas) {
 }
 
 
+.ui-title-short {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .ui-title-long {
+    display: none;
+  }
+
+  .ui-title-short {
+    display: inline;
+  }
+}
+
 .dev-badge {
   position: fixed;
-  right: 12px;
-  bottom: 10px;
+  right: 20px;
+  bottom: 18px;
   z-index: 30;
-  padding: 3px 8px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(9, 13, 24, 0.55);
-  color: rgba(255, 255, 255, 0.55);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   pointer-events: none;
   user-select: none;
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--ui-shadow);
   transition: opacity 0.2s ease;
+}
+
+.dev-badge-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #7dd3fc;
+  box-shadow: 0 0 6px rgba(125, 211, 252, 0.85);
+  flex-shrink: 0;
+}
+
+.dev-badge-version {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 600;
+  color: #cdf6ff;
+}
+
+.dev-badge-sep {
+  color: var(--ui-muted);
+  opacity: 0.55;
+}
+
+.dev-badge-code {
+  width: 11px;
+  height: 11px;
+  color: #7dd3fc;
+  flex-shrink: 0;
+}
+
+.dev-badge-author {
+  color: var(--ui-text);
+  opacity: 0.88;
 }
 
 
@@ -1249,6 +1421,10 @@ body.ui-hidden > :not(canvas) {
     padding: 10px 14px;
     z-index: 5;
   }
+
+  .dev-badge {
+    display: none;
+  }
 }
 
 @media (max-width: 900px) {
@@ -1287,7 +1463,7 @@ body.ui-hidden > :not(canvas) {
   }
 
   .eq-top-row {
-    align-items: center;
+    align-items: flex-start;
     gap: 8px;
   }
 
@@ -1406,12 +1582,5 @@ body.ui-hidden > :not(canvas) {
     font-size: 10px;
     min-width: auto;
     flex-shrink: 0;
-  }
-
-  .dev-badge {
-    right: 10px;
-    bottom: 4px;
-    font-size: 10px;
-    padding: 2px 6px;
   }
 }
